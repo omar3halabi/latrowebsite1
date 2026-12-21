@@ -125,6 +125,11 @@
       : Promise.reject(null);
 
     return fromGitHub.catch(function (e) {
+      if (e && e.status === 401 && settings.viaLogin) {
+        settings.token = ''; storeSettings();
+        showLogin('انتهت صلاحية الدخول — اكتب الباسورد تاني.');
+        throw e;
+      }
       if (e) toast('مقدرتش أقرأ من GitHub: ' + ghError(e) + ' — فتحت النسخة المنشورة على الموقع.', true);
       return fetch('content.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) {
         if (!r.ok) throw new Error('content.json ' + r.status);
@@ -138,6 +143,7 @@
       renderNav(); renderSection();
     }).catch(function (e) {
       console.error(e);
+      if (!connected() && settings.viaLogin) return;
       $('status').textContent = 'مقدرتش أحمّل content.json';
       $('editor').innerHTML = '';
       $('editor').appendChild(h('div', { class: 'card' }, [
@@ -659,8 +665,21 @@
         imp.value = '';
       });
 
+      var account = card('الحساب', [
+        h('p', { text: connected() ? '✓ داخل ومتصل بـ ' + s.owner + '/' + s.repo + ' — التعديلات بتتحفظ وتتنشر على الموقع.' : 'مش متصل.' }),
+        h('div', { style: 'display:flex;gap:.5rem;margin-top:1rem;flex-wrap:wrap' }, [
+          h('button', { class: 'btn ghost', type: 'button', text: 'تسجيل خروج من الجهاز ده', onclick: logout })
+        ])
+      ], 'الدخول بالباسورد بيفضل محفوظ على الجهاز ده لحد ما تعمل تسجيل خروج.');
+      var vercelHelp = card('تغيير الباسورد أو التوكن', [h('ol', { class: 'steps', html:
+          '<li>افتح Vercel ← مشروع <b>latromediaagencyeg</b> ← Settings ← <b>Environment Variables</b></li>' +
+          '<li><code>ADMIN_PASSWORD</code> = باسورد اللوحة &nbsp;—&nbsp; <code>GITHUB_TOKEN</code> = التوكن</li>' +
+          '<li>بعد أي تغيير: Deployments ← آخر نشر ← <b>Redeploy</b></li>'
+        })]);
       return [
-        card('ربط GitHub', [
+        account,
+        vercelHelp,
+        card('إعداد يدوي (للمتقدمين فقط)', [
           grid([
             inp('اسم الحساب (Owner)', 'owner', { placeholder: 'omar3halabi' }),
             inp('اسم الريبو', 'repo', { placeholder: 'latrowebsite1' }),
@@ -675,7 +694,7 @@
             } })
           ]),
           note
-        ], 'الحفظ بيرفع التعديلات على GitHub، وVercel بينشرها على الموقع لوحده خلال دقيقة تقريباً.'),
+        ], 'مش محتاج الجزء ده لو بتدخل بالباسورد.'),
         card('إزاي تعمل Token (مرة واحدة بس)', [h('ol', { class: 'steps', html:
           '<li>افتح <span class="mono">github.com/settings/personal-access-tokens/new</span></li>' +
           '<li>Token name: <code>latro-dashboard</code> — Expiration: اختار المدة اللي تناسبك</li>' +
@@ -780,6 +799,7 @@
         console.error(e);
         overlay(false);
         toast('الحفظ مكملش: ' + ghError(e), true);
+        if (e && e.status === 401 && settings.viaLogin) toast('التوكن اللي في Vercel انتهت صلاحيته أو اتغير — اعمل توكن جديد وحطه في GITHUB_TOKEN.', true);
       });
   });
 
@@ -790,7 +810,50 @@
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (!$('saveBtn').disabled) $('saveBtn').click(); }
   });
 
+  /* ---------- login with password (token stays in Vercel env vars) ---------- */
+  function showLogin(msg) {
+    document.body.classList.add('locked');
+    $('login').hidden = false;
+    $('loginErr').hidden = !msg; $('loginErr').textContent = msg || '';
+    setTimeout(function () { $('loginPass').focus(); }, 50);
+  }
+  function hideLogin() { document.body.classList.remove('locked'); $('login').hidden = true; }
+
+  $('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = $('loginBtn'); btn.disabled = true; btn.textContent = 'جاري الدخول…';
+    $('loginErr').hidden = true;
+    fetch('api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('loginPass').value }), cache: 'no-store' })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, data: d }; }); })
+      .then(function (r) {
+        if (r.status === 200 && r.data.token) {
+          settings = { owner: r.data.owner, repo: r.data.repo, branch: r.data.branch || 'main', base: r.data.base || '', token: r.data.token, viaLogin: true };
+          storeSettings();
+          $('loginPass').value = '';
+          hideLogin();
+          renderNav(); loadContent();
+          return;
+        }
+        var msg = r.status === 401 ? 'الباسورد غلط.'
+          : r.data.error === 'not_configured' ? 'لسه الباسورد والتوكن متحطوش في إعدادات Vercel (ADMIN_PASSWORD و GITHUB_TOKEN).'
+          : r.status === 404 ? 'خدمة الدخول مش شغالة على الموقع ده. تأكد إن فولدر api اترفع.'
+          : 'حصلت مشكلة، جرب تاني.';
+        showLogin(msg);
+      })
+      .catch(function () { showLogin('مفيش اتصال بالإنترنت.'); })
+      .then(function () { btn.disabled = false; btn.textContent = 'دخول'; });
+  });
+
+  function logout() {
+    if (isDirty() && !confirm('فيه تعديلات متحفظتش. تخرج برضه؟')) return;
+    settings = { owner: '', repo: '', branch: 'main', base: '', token: '' };
+    storeSettings();
+    content = null; savedJSON = ''; pending = {};
+    $('editor').innerHTML = '';
+    showLogin();
+  }
+
   /* ---------- start ---------- */
   renderNav();
-  loadContent();
+  if (connected()) loadContent(); else showLogin();
 })();
