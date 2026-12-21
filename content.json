@@ -1,0 +1,152 @@
+{
+  "seo": {
+    "title": "Latro Egypt | Media Agency in Cairo",
+    "description": "Latro Egypt is a digital marketing agency in Cairo: social media, paid ads, photo and video production, design and SEO.",
+    "ogTitle": "Latro Egypt | Media Agency in Cairo",
+    "ogDescription": "Social media, paid ads, production, design and SEO for brands that want to be remembered.",
+    "favicon": "img/logo.webp"
+  },
+  "header": {
+    "logo": "img/logo.webp",
+    "brand": "LATRO media agency",
+    "ctaText": "Start a project",
+    "nav": {
+      "about": "About",
+      "services": "Services",
+      "clients": "Clients",
+      "team": "Team",
+      "contact": "Contact"
+    }
+  },
+  "hero": {
+    "title": "LATRO media agency, Ideas that grow brands",
+    "text": "Latro media agency runs social media, paid ads, production, design and SEO for brands that want to be seen and remembered.",
+    "primaryBtn": "Start a project",
+    "secondaryBtn": "See our services",
+    "video": "img/intro.mp4",
+    "shootingLabel": "Now shooting",
+    "rotating": ["Social media", "Paid ads", "Video production", "Brand design", "Strategy", "SEO"]
+  },
+  "about": {
+    "title": "Born in Gaza. Built for Cairo.",
+    "lead": "Latro is a digital marketing agency founded by Eng. Omar Amjad Al-Halabi, a Computer Science engineer who combined creativity, technology and modern marketing vision.",
+    "text": "We build strong brand identities and market ideas that leave an impact: social media management, content creation, photography and video production, and digital campaign design.",
+    "timeline": [
+      { "year": "2022", "place": "Gaza", "text": "The idea" },
+      { "year": "2025", "place": "Cairo", "text": "Latro Egypt opens" }
+    ]
+  },
+  "servicesTitle": "What we do for your brand",
+  "services": [
+    {
+      "name": "Social Media Management",
+      "media": "img/services/social-media.svg",
+      "isNew": false,
+      "points": [
+        "Complete monthly content plan.",
+        "Engaging, professional posts.",
+        "Scheduling and daily performance monitoring.",
+        "Trend monitoring and timely content to boost engagement."
+      ]
+    },
+    {
+      "name": "Paid Ads Management",
+      "media": "img/services/paid-ads.svg",
+      "isNew": false,
+      "points": [
+        "Ad campaigns on Facebook, Instagram and TikTok.",
+        "Accurate targeting by location and interests.",
+        "Performance analysis and regular reporting.",
+        "Continuous optimization for the best cost per result."
+      ]
+    },
+    {
+      "name": "Photography & Video Production",
+      "media": "img/services/production.svg",
+      "isNew": false,
+      "points": [
+        "High-quality shoots of products, interiors and lifestyle scenes.",
+        "Professional reels and marketing videos.",
+        "Editing with color grading, sound and visual effects.",
+        "Visual content that represents your brand identity."
+      ]
+    },
+    {
+      "name": "Graphic Design",
+      "media": "img/services/design.svg",
+      "isNew": false,
+      "points": [
+        "Social media posts and promotional materials.",
+        "Complete brand identities: logo, colors and visual style.",
+        "Motion graphics for ads and special campaigns.",
+        "Consistent visuals that match your brand tone."
+      ]
+    },
+    {
+      "name": "Marketing Strategy & Planning",
+      "media": "img/services/strategy.svg",
+      "isNew": false,
+      "points": [
+        "In-depth market and competitor analysis.",
+        "Target audience and communication approach.",
+        "Monthly or quarterly marketing strategies.",
+        "Stronger digital presence and market positioning."
+      ]
+    },
+    {
+      "name": "SEO Strategy & Optimization",
+      "media": "img/services/seo.svg",
+      "isNew": true,
+      "points": [
+        "Keyword research and competitor SEO analysis.",
+        "Search intent and content optimization approaches.",
+        "Monthly or quarterly technical and on-page SEO strategies.",
+        "Better organic visibility and search engine positioning."
+      ]
+    }
+  ],
+  "clientsTitle": "Brands that trust us",
+  "clients": [
+    { "name": "Kazem Ice Cream", "logo": "img/kazem21.webp", "link": "" },
+    { "name": "Steak Market", "logo": "img/steak-m2.webp", "link": "" },
+    { "name": "Cairo Wax", "logo": "img/cairo-wax.webp", "link": "" },
+    { "name": "404 PlayStation & Cafe", "logo": "img/error2.webp", "link": "" },
+    { "name": "Al-Sawafiri Fresh Market", "logo": "img/alsawafiri-logo.webp", "link": "" },
+    { "name": "Qaada", "logo": "img/qaada.webp", "link": "" },
+    { "name": "Naseej", "logo": "img/naseej.webp", "link": "" }
+  ],
+  "teamTitle": "The people behind Latro",
+  "team": [
+    { "name": "Omar .A. Halabi", "role": "Founder & CEO", "photo": "img/omar01.webp", "link": "https://www.instagram.com/omar_halabi3?igsh=MTY2OWw3bnlnY2xoOQ==", "featured": true },
+    { "name": "Mohamed .A. Halabi", "role": "Financial Manager (CFO)", "photo": "img/moh2.webp", "link": "", "featured": false },
+    { "name": "Mostafa .A. Marzoq", "role": "Photographer", "photo": "img/mostafa.webp", "link": "", "featured": false },
+    { "name": "Abdelrahman .A. Abdelaziz", "role": "SEO & Media Buyer", "photo": "img/abdelrahman.webp", "link": "", "featured": false },
+    { "name": "Zeina .M. Awny", "role": "Account Manager", "photo": "img/zeinaawny.webp", "link": "", "featured": false },
+    { "name": "Gehad .H. Asker", "role": "Marketing Strategist", "photo": "img/jehad.webp", "link": "", "featured": false },
+    { "name": "Fatma .R. Mhawesh", "role": "Content Creator", "photo": "img/fatema.webp", "link": "", "featured": false },
+    { "name": "Ahmad .A. Abdelsalam", "role": "Graphic Designer", "photo": "img/ahmadabdelsalam.webp", "link": "", "featured": false },
+    { "name": "Nada .A. Ahmad", "role": "Model", "photo": "img/nada.webp", "link": "", "featured": false }
+  ],
+  "contact": {
+    "title": "Tell us what you want to grow.",
+    "lead": "Send a message and we will reply with a plan for your brand.",
+    "email": "latroservice1@gmail.com",
+    "phone": "+20 105 552 7686",
+    "whatsapp": "201055527686",
+    "whatsappText": "Message us on WhatsApp",
+    "instagramUrl": "https://www.instagram.com/latro.media.agency/",
+    "instagramText": "@latro.media.agency",
+    "extraLinks": [],
+    "form": {
+      "name": "Your name",
+      "brand": "Brand or business",
+      "message": "What do you need?",
+      "button": "Send message"
+    }
+  },
+  "footer": {
+    "company": "Latro Egypt",
+    "creditText": "Built by the Latro technical team",
+    "creditUrl": "https://www.instagram.com/latro.service?igsh=dGMzajNybXd0YWNn"
+  }
+}
