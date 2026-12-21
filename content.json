@@ -25,15 +25,30 @@
     "secondaryBtn": "See our services",
     "video": "img/intro.mp4",
     "shootingLabel": "Now shooting",
-    "rotating": ["Social media", "Paid ads", "Video production", "Brand design", "Strategy", "SEO"]
+    "rotating": [
+      "Social media",
+      "Paid ads",
+      "Video production",
+      "Brand design",
+      "Strategy",
+      "SEO"
+    ]
   },
   "about": {
     "title": "Born in Gaza. Built for Cairo.",
     "lead": "Latro is a digital marketing agency founded by Eng. Omar Amjad Al-Halabi, a Computer Science engineer who combined creativity, technology and modern marketing vision.",
     "text": "We build strong brand identities and market ideas that leave an impact: social media management, content creation, photography and video production, and digital campaign design.",
     "timeline": [
-      { "year": "2022", "place": "Gaza", "text": "The idea" },
-      { "year": "2025", "place": "Cairo", "text": "Latro Egypt opens" }
+      {
+        "year": "2022",
+        "place": "Gaza",
+        "text": "The idea"
+      },
+      {
+        "year": "2025",
+        "place": "Cairo",
+        "text": "Latro Egypt opens"
+      }
     ]
   },
   "servicesTitle": "What we do for your brand",
@@ -107,25 +122,100 @@
   ],
   "clientsTitle": "Brands that trust us",
   "clients": [
-    { "name": "Kazem Ice Cream", "logo": "img/kazem21.webp", "link": "" },
-    { "name": "Steak Market", "logo": "img/steak-m2.webp", "link": "" },
-    { "name": "Cairo Wax", "logo": "img/cairo-wax.webp", "link": "" },
-    { "name": "404 PlayStation & Cafe", "logo": "img/error2.webp", "link": "" },
-    { "name": "Al-Sawafiri Fresh Market", "logo": "img/alsawafiri-logo.webp", "link": "" },
-    { "name": "Qaada", "logo": "img/qaada.webp", "link": "" },
-    { "name": "Naseej", "logo": "img/naseej.webp", "link": "" }
+    {
+      "name": "Kazem Ice Cream",
+      "logo": "img/kazem21.webp",
+      "link": ""
+    },
+    {
+      "name": "Steak Market",
+      "logo": "img/steak-m2.webp",
+      "link": ""
+    },
+    {
+      "name": "Cairo Wax",
+      "logo": "img/cairo-wax.webp",
+      "link": ""
+    },
+    {
+      "name": "404 PlayStation & Cafe",
+      "logo": "img/error2.webp",
+      "link": ""
+    },
+    {
+      "name": "Al-Sawafiri Fresh Market",
+      "logo": "img/alsawafiri-logo.webp",
+      "link": ""
+    },
+    {
+      "name": "Qaada",
+      "logo": "img/qaada.webp",
+      "link": ""
+    },
+    {
+      "name": "Naseej",
+      "logo": "img/naseej.webp",
+      "link": ""
+    }
   ],
   "teamTitle": "The people behind Latro",
   "team": [
-    { "name": "Omar .A. Halabi", "role": "Founder & CEO", "photo": "img/omar01.webp", "link": "https://www.instagram.com/omar_halabi3?igsh=MTY2OWw3bnlnY2xoOQ==", "featured": true },
-    { "name": "Mohamed .A. Halabi", "role": "Financial Manager (CFO)", "photo": "img/moh2.webp", "link": "", "featured": false },
-    { "name": "Mostafa .A. Marzoq", "role": "Photographer", "photo": "img/mostafa.webp", "link": "", "featured": false },
-    { "name": "Abdelrahman .A. Abdelaziz", "role": "SEO & Media Buyer", "photo": "img/abdelrahman.webp", "link": "", "featured": false },
-    { "name": "Zeina .M. Awny", "role": "Account Manager", "photo": "img/zeinaawny.webp", "link": "", "featured": false },
-    { "name": "Gehad .H. Asker", "role": "Marketing Strategist", "photo": "img/jehad.webp", "link": "", "featured": false },
-    { "name": "Fatma .R. Mhawesh", "role": "Content Creator", "photo": "img/fatema.webp", "link": "", "featured": false },
-    { "name": "Ahmad .A. Abdelsalam", "role": "Graphic Designer", "photo": "img/ahmadabdelsalam.webp", "link": "", "featured": false },
-    { "name": "Nada .A. Ahmad", "role": "Model", "photo": "img/nada.webp", "link": "", "featured": false }
+    {
+      "name": "Omar .A. Halabi",
+      "role": "Founder & CEO",
+      "photo": "img/uploads/mxx8qge9-img-9638.png",
+      "link": "https://www.instagram.com/omar_halabi3?igsh=MTY2OWw3bnlnY2xoOQ==",
+      "featured": true
+    },
+    {
+      "name": "Mohamed .A. Halabi",
+      "role": "Financial Manager (CFO)",
+      "photo": "img/moh2.webp",
+      "link": "",
+      "featured": false
+    },
+    {
+      "name": "Mostafa .A. Marzoq",
+      "role": "Photographer",
+      "photo": "img/mostafa.webp",
+      "link": "",
+      "featured": false
+    },
+    {
+      "name": "Abdelrahman .A. Abdelaziz",
+      "role": "SEO & Media Buyer",
+      "photo": "img/abdelrahman.webp",
+      "link": "",
+      "featured": false
+    },
+    {
+      "name": "Zeina .M. Awny",
+      "role": "Account Manager",
+      "photo": "img/zeinaawny.webp",
+      "link": "",
+      "featured": false
+    },
+    {
+      "name": "Fatma .R. Mhawesh",
+      "role": "Content Creator",
+      "photo": "img/fatema.webp",
+      "link": "",
+      "featured": false
+    },
+    {
+      "name": "Ahmad .A. Abdelsalam",
+      "role": "Graphic Designer",
+      "photo": "img/ahmadabdelsalam.webp",
+      "link": "",
+      "featured": false
+    },
+    {
+      "name": "Nada .A. Ahmad",
+      "role": "Model",
+      "photo": "img/nada.webp",
+      "link": "",
+      "featured": false
+    }
   ],
   "contact": {
     "title": "Tell us what you want to grow.",
