@@ -22,9 +22,10 @@ function tooMany(req) {
 async function start(req, res, b) {
   const files = Array.isArray(b.files) ? b.files : [];
   const cvs = files.filter(function (f) { return f && f.kind === 'cv'; });
-  if (cvs.length !== 1 || files.length > 1 + C.LIMITS.portfolioFiles) return res.status(400).json({ error: 'bad_files' });
+  const photos = files.filter(function (f) { return f && f.kind === 'photo'; });
+  if (cvs.length !== 1 || photos.length > 1 || files.length > 1 + photos.length + C.LIMITS.portfolioFiles) return res.status(400).json({ error: 'bad_files' });
   for (const f of files) {
-    if (!f || (f.kind !== 'cv' && f.kind !== 'portfolio')) return res.status(400).json({ error: 'bad_files' });
+    if (!f || ['photo', 'cv', 'portfolio'].indexOf(f.kind) < 0) return res.status(400).json({ error: 'bad_files' });
     if (C.EXT[f.kind].indexOf(C.extOf(f.name)) < 0) return res.status(400).json({ error: 'bad_type' });
     if (!(f.size > 0) || f.size > C.LIMITS[f.kind]) return res.status(400).json({ error: 'too_big' });
   }
