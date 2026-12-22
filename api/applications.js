@@ -10,53 +10,47 @@ module.exports = async function handler(req, res) {
   const secret = process.env.GITHUB_TOKEN;
   const given = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   if (!secret || !given || !C.same(given, secret)) return res.status(401).json({ error: 'unauthorized' });
-  if (!C.env()) return res.status(500).json({ error: 'not_configured' });
+  if (!C.ready()) return res.status(500).json({ error: 'not_configured' });
 
   try {
     if (req.method === 'GET') {
-      let all = [];
-      for (let from = 0; from < 10000; from += 1000) {
-        const rows = await C.supa('GET', '/rest/v1/' + C.TABLE +
-          '?select=id,created_at,status,job_id,job_name,name,phone,email,city,salary,links,files,answers,notes' +
-          '&order=created_at.desc,id&limit=1000&offset=' + from);
-        all = all.concat(rows);
-        if (rows.length < 1000) break;
+      const map = await C.versions(), ids = Object.keys(map), items = [];
+      for (let i = 0; i < ids.length; i += 15) {
+        const part = await Promise.all(ids.slice(i, i + 15).map(function (id) { return C.readJSON(map[id][map[id].length - 1]); }));
+        part.forEach(function (a) { if (a) items.push(a); });
       }
-      return res.status(200).json({ items: all });
+      items.sort(function (a, b) { return a.created_at < b.created_at ? 1 : -1; });
+      return res.status(200).json({ items: items });
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
 
     const b = C.readBody(req);
     if (!UUID.test(String(b.id || ''))) return res.status(400).json({ error: 'bad_id' });
-    const where = '/rest/v1/' + C.TABLE + '?id=eq.' + b.id;
+    const paths = (await C.versions('apps/' + b.id + '/'))[b.id] || [];
+    const app = paths.length ? await C.readJSON(paths[paths.length - 1]) : null;
+    if (!app) return res.status(404).json({ error: 'not_found' });
+    const files = app.files || [];
 
     if (b.action === 'update') {
-      const patch = {};
       if (b.status !== undefined) {
         if (STATUS.indexOf(b.status) < 0) return res.status(400).json({ error: 'bad_status' });
-        patch.status = b.status;
+        app.status = b.status;
       }
-      if (b.notes !== undefined) patch.notes = String(b.notes).slice(0, 5000);
-      if (!Object.keys(patch).length) return res.status(400).json({ error: 'bad_request' });
-      await C.supa('PATCH', where, patch, { Prefer: 'return=minimal' });
+      if (b.notes !== undefined) app.notes = String(b.notes).slice(0, 5000);
+      await C.saveApp(app);
+      await C.blob().del(paths);
       return res.status(200).json({ ok: true });
     }
-
-    const rows = await C.supa('GET', where + '&select=files');
-    if (!rows.length) return res.status(404).json({ error: 'not_found' });
-    const files = rows[0].files || [];
-
     if (b.action === 'file') {
       const f = files[b.index];
       if (!f) return res.status(404).json({ error: 'not_found' });
-      const r = await C.supa('POST', '/storage/v1/object/sign/' + C.BUCKET + '/' + f.path, { expiresIn: 600 });
-      let url = C.env().url + '/storage/v1' + r.signedURL;
-      if (b.download) url += '&download=' + encodeURIComponent(f.name);
+      let url = await C.signedUrl('get', f.path, 10);
+      if (b.download) url += (url.indexOf('?') < 0 ? '?' : '&') + 'download=1';
       return res.status(200).json({ url: url });
     }
     if (b.action === 'delete') {
-      if (files.length) await C.supa('DELETE', '/storage/v1/object/' + C.BUCKET, { prefixes: files.map(function (f) { return f.path; }) });
-      await C.supa('DELETE', where, undefined, { Prefer: 'return=minimal' });
+      if (files.length) await C.blob().del(files.map(function (f) { return f.path; }));
+      await C.blob().del(paths);
       return res.status(200).json({ ok: true });
     }
     return res.status(400).json({ error: 'bad_request' });

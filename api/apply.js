@@ -5,18 +5,18 @@
 const crypto = require('crypto');
 const C = require('../lib/careers');
 
-const MAX_PER_HOUR = 5;
 const txt = function (v, n) { return String(v == null ? '' : v).replace(/\u0000/g, '').trim().slice(0, n); };
 
-function ipHash(req) {
+// Light brake on repeated requests from one address (kept in memory, per server instance).
+const seen = new Map();
+function tooMany(req) {
   const ip = String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-  return crypto.createHmac('sha256', C.env().key).update(ip).digest('hex').slice(0, 32);
-}
-async function tooMany(hash) {
-  const since = new Date(Date.now() - 3600000).toISOString();
-  const rows = await C.supa('GET', '/rest/v1/' + C.TABLE + '?select=id&ip_hash=eq.' + hash +
-    '&created_at=gt.' + encodeURIComponent(since) + '&limit=' + MAX_PER_HOUR);
-  return rows.length >= MAX_PER_HOUR;
+  const now = Date.now(), hits = (seen.get(ip) || []).filter(function (t) { return now - t < 3600000; });
+  if (hits.length >= 10) return true;
+  hits.push(now);
+  if (seen.size > 5000) seen.clear();
+  seen.set(ip, hits);
+  return false;
 }
 
 async function start(req, res, b) {
@@ -28,17 +28,19 @@ async function start(req, res, b) {
     if (C.EXT[f.kind].indexOf(C.extOf(f.name)) < 0) return res.status(400).json({ error: 'bad_type' });
     if (!(f.size > 0) || f.size > C.LIMITS[f.kind]) return res.status(400).json({ error: 'too_big' });
   }
-  if (await tooMany(ipHash(req))) return res.status(429).json({ error: 'too_many' });
+  const size = files.reduce(function (n, f) { return n + Number(f.size); }, 0);
+  if (size > C.LIMITS.total) return res.status(400).json({ error: 'too_big' });
+  if (tooMany(req)) return res.status(429).json({ error: 'too_many' });
+
+  // The free Vercel plan has 1 GB and locks the store when it is passed, so stop before that.
+  const used = (await C.listAll('')).reduce(function (n, b) { return n + b.size; }, 0);
+  if (used + size > C.LIMITS.store) return res.status(507).json({ error: 'full' });
 
   const id = crypto.randomUUID();
   const list = files.map(function (f, i) {
-    return { kind: f.kind, name: txt(f.name, 150), size: Number(f.size), path: id + '/' + i + '-' + f.kind + '.' + C.extOf(f.name) };
+    return { kind: f.kind, name: txt(f.name, 150), size: Number(f.size), path: 'files/' + id + '/' + i + '-' + f.kind + '.' + C.extOf(f.name) };
   });
-  const uploads = [];
-  for (const f of list) {
-    const r = await C.supa('POST', '/storage/v1/object/upload/sign/' + C.BUCKET + '/' + f.path, {});
-    uploads.push(C.env().url + '/storage/v1' + r.url);
-  }
+  const uploads = await Promise.all(list.map(function (f) { return C.signedUrl('put', f.path, 120, f.size); }));
   return res.status(200).json({ ticket: C.sign({ id: id, files: list, exp: Date.now() + 3 * 3600000 }), uploads: uploads });
 }
 
@@ -48,7 +50,7 @@ async function submit(req, res, b) {
   const f = b.form || {};
 
   const row = {
-    id: t.id,
+    id: t.id, created_at: new Date().toISOString(), status: 'new', notes: '',
     job_id: txt(f.jobId, 60), job_name: txt(f.jobName, 120),
     name: txt(f.name, 120), phone: txt(f.phone, 30), email: txt(f.email, 160), city: txt(f.city, 80),
     salary: Number(f.salary)
@@ -63,24 +65,23 @@ async function submit(req, res, b) {
     return { q: txt(a && a.q, 300), a: txt(a && a.a, 4000) };
   }).filter(function (a) { return a.q && a.a; });
 
-  // Make sure every file really arrived.
-  const stored = await C.supa('POST', '/storage/v1/object/list/' + C.BUCKET, { prefix: t.id, limit: 50, offset: 0 });
-  const names = stored.map(function (o) { return t.id + '/' + o.name; });
-  if (!t.files.every(function (x) { return names.indexOf(x.path) > -1; })) return res.status(400).json({ error: 'upload_missing' });
-  row.files = t.files;
-
-  row.ip_hash = ipHash(req);
-  if (await tooMany(row.ip_hash)) return res.status(429).json({ error: 'too_many' });
-
   // The same ticket sent twice (double click, bad connection) is saved once.
-  await C.supa('POST', '/rest/v1/' + C.TABLE + '?on_conflict=id', row, { Prefer: 'resolution=ignore-duplicates,return=minimal' });
+  if (!(await C.listAll('apps/' + t.id + '/')).length) {
+    // Make sure every file really arrived.
+    try { await Promise.all(t.files.map(function (x) { return C.blob().head(x.path); })); } catch (e) {
+      if (e instanceof C.blob().BlobNotFoundError) return res.status(400).json({ error: 'upload_missing' });
+      throw e;
+    }
+    row.files = t.files;
+    await C.saveApp(row);
+  }
   return res.status(200).json({ ok: true, ref: t.id.slice(0, 8).toUpperCase() });
 }
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
-  if (!C.env()) return res.status(500).json({ error: 'not_configured' });
+  if (!C.ready()) return res.status(500).json({ error: 'not_configured' });
   const b = C.readBody(req);
   if (b.website) return res.status(400).json({ error: 'bad_request' }); // hidden field that only bots fill
   try {
