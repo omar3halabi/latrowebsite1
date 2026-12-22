@@ -105,8 +105,6 @@
       $('careers').hidden = !cr.enabled;
       if (/[?&]preview=1/.test(location.search)) {
         $('careersBtn').href = 'careers.html?preview=1';
-        $('navCta').href = 'careers.html?preview=1';
-        $('heroBtn1').href = 'careers.html?preview=1';
       }
     }
 
