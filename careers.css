@@ -80,6 +80,8 @@ html[dir=rtl] .ltr::placeholder{text-align:left}
 .pbar i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s}
 .linkrow{display:flex;gap:.4rem;align-items:center}
 .linkrow+.linkrow{margin-top:.5rem}
+.photo{display:flex;align-items:center;gap:1.2rem}
+.photo img{width:120px;height:120px;border-radius:var(--r);object-fit:cover;background:var(--tint)}
 .sub{font-weight:600;font-size:.96rem;margin-top:.4rem}
 .add{justify-self:start;border:0;background:none;font-weight:600;cursor:pointer;min-height:44px;text-decoration:underline;text-underline-offset:5px;padding:0}
 .consent{display:flex;gap:.8rem;align-items:flex-start;cursor:pointer;font-weight:400!important}

@@ -142,6 +142,7 @@
         .then(function (r) { if (!r.ok) throw new Error('careers-default.json ' + r.status); return r.json(); })
         .then(function (d) { c.careers = d; return c; }, function (e) { console.warn(e); return c; });
     }).then(function (c) {
+      if (c.careers && c.careers.photoRequired == null) c.careers.photoRequired = true;
       content = c;
       loadApps();
       savedJSON = JSON.stringify(content);
@@ -638,6 +639,7 @@
       return [
         card('زرار التقديم في آخر الموقع', [grid([
           fBool('التقديم مفتوح', ['careers', 'enabled'], { full: true, hint: 'لو قفلته، الزرار بيختفي من الموقع وصفحة التقديم بتقول إن التقديم مقفول.' }),
+          fBool('الصورة الشخصية إجبارية', ['careers', 'photoRequired'], { full: true, hint: 'لو شلت العلامة، المتقدم يقدر يبعت من غير صورة.' }),
           fText('العنوان', ['careers', 'sectionTitle']),
           fText('نص الزرار', ['careers', 'button']),
           fText('الوصف', ['careers', 'sectionText'], { full: true })
@@ -659,7 +661,7 @@
         })], 'اللي بيقدّم بيشوف الوظائف المفتوحة بس.'),
         card('أسئلة لكل المتقدمين: خطوة الوظيفة', [questionList(['careers', 'jobQuestions'])]),
         card('أسئلة لكل المتقدمين: آخر خطوة', [questionList(['careers', 'finalQuestions'])],
-          'الاسم والواتساب والإيميل والمدينة والراتب المتوقع والـ CV والبورتفوليو ثابتين في الفورم ومش محتاج تضيفهم.'),
+          'الاسم والواتساب والإيميل والمدينة والصورة الشخصية والراتب المتوقع والـ CV والبورتفوليو ثابتين في الفورم ومش محتاج تضيفهم.'),
         card('كلام صفحة التقديم', [grid([
           fText('العنوان بالعربي', ['careers', 'titleAr']), fText('العنوان بالإنجليزي', ['careers', 'titleEn']),
           fText('المقدمة بالعربي', ['careers', 'introAr'], { area: true }), fText('المقدمة بالإنجليزي', ['careers', 'introEn'], { area: true }),
@@ -898,7 +900,7 @@
       return [h('dt', { text: k }), h('dd', {}, [href ? h('a', { href: href, dir: 'ltr', text: v }) : h('span', { dir: 'auto', text: v })])];
     }
     var atts = (a.files || []).map(function (f, i) {
-      return h('li', {}, [h('b', { text: f.kind === 'cv' ? 'CV' : 'شغل' }), h('span', { class: 'n', dir: 'auto', text: f.name }), h('small', { dir: 'ltr', text: f.size < 1048576 ? Math.max(1, Math.round(f.size / 1024)) + ' KB' : mb(f.size) }),
+      return h('li', {}, [h('b', { text: f.kind === 'cv' ? 'CV' : f.kind === 'photo' ? 'صورة' : 'شغل' }), h('span', { class: 'n', dir: 'auto', text: f.name }), h('small', { dir: 'ltr', text: f.size < 1048576 ? Math.max(1, Math.round(f.size / 1024)) + ' KB' : mb(f.size) }),
         h('button', { class: 'btn sm ghost', type: 'button', text: 'فتح', onclick: function () { openFile(i, false); } }),
         h('button', { class: 'btn sm ghost', type: 'button', text: 'تنزيل', onclick: function () { openFile(i, true); } })]);
     }).concat((a.links || []).map(function (l) {
@@ -920,13 +922,22 @@
       }, function (e) { del.disabled = false; toast('متحذفش: ' + appsError(e), true); });
     } });
 
+    var pi = (a.files || []).map(function (f) { return f.kind; }).indexOf('photo'), face = null;
+    if (pi > -1) {
+      face = h('img', { class: 'face', alt: 'صورة ' + a.name });
+      if (a._face) face.src = a._face;
+      else appsApi({ action: 'file', id: a.id, index: pi }).then(function (r) { a._face = face.src = r.url; }, function () { face.hidden = true; });
+      face.addEventListener('error', function () { a._face = ''; face.hidden = true; });
+    }
+
     el.appendChild(h('div', { class: 'item-body' }, [h('div', { class: 'app-body' }, [
       h('div', { class: 'app-main' }, [
+        face,
         h('dl', { class: 'kv' }, [].concat(
           kv('الراتب المتوقع', money(a.salary) + ' ' + ((content && content.careers && content.careers.currencyAr) || '')),
           kv('الواتساب', a.phone, 'tel:' + a.phone.replace(/[^\d+]/g, '')), kv('الإيميل', a.email, 'mailto:' + a.email), kv('المدينة', a.city),
           kv('رقم الطلب', a.id.slice(0, 8).toUpperCase()))),
-        h('div', {}, [h('h3', { text: 'الـ CV والبورتفوليو' }), h('ul', { class: 'att' }, atts)]),
+        h('div', {}, [h('h3', { text: 'الملفات واللينكات' }), h('ul', { class: 'att' }, atts)]),
         h('dl', { class: 'qa' }, (a.answers || []).map(function (q) { return h('div', {}, [h('dt', { text: q.q }), h('dd', { dir: 'auto', text: q.a })]); }))
       ]),
       h('div', { class: 'app-side' }, [

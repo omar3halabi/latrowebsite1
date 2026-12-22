@@ -1,5 +1,6 @@
 {
   "enabled": true,
+  "photoRequired": true,
   "sectionTitle": "Want to work with us?",
   "sectionText": "We are always looking for people who make good work. Send us yours.",
   "button": "Apply for a job",

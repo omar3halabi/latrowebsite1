@@ -4,8 +4,9 @@
      Until the first save from the dashboard, careers-default.json is used. */
 
   var MB = 1048576;
-  var LIMIT = { cv: 10 * MB, portfolio: 25 * MB, total: 60 * MB, files: 8, links: 8 };
+  var LIMIT = { photo: 10 * MB, cv: 10 * MB, portfolio: 25 * MB, total: 60 * MB, files: 8, links: 8 };
   var EXT = {
+    photo: 'jpg,jpeg,png,webp'.split(','),
     cv: 'pdf,doc,docx,jpg,jpeg,png'.split(','),
     portfolio: 'pdf,jpg,jpeg,png,webp,gif,mp4,mov,webm,zip,rar,ppt,pptx,doc,docx,psd,ai'.split(',')
   };
@@ -16,6 +17,7 @@
       other: 'English', back: 'رجوع للموقع', steps: ['بياناتك', 'الوظيفة', 'شغلك', 'آخر أسئلة'],
       name: 'الاسم بالكامل', phone: 'رقم الواتساب', phoneHint: 'اكتبه بكود الدولة لو مش رقم مصري', email: 'الإيميل', city: 'المدينة',
       job: 'بتقدّم على إيه؟', salary: 'الراتب المتوقع', salaryHint: 'اكتب رقم واحد. لو فريلانس، اكتب المتوقع في الشهر.',
+      photo: 'صورة شخصية', photoBtn: 'اختار صورتك', photoHint: 'صورة واضحة لوشك، JPG أو PNG', needPhoto: 'ضيف صورتك الشخصية', badPhoto: 'الصورة مش بتفتح، جرب صورة تانية',
       cv: 'الـ CV', cvBtn: 'اختار ملف الـ CV', cvHint: 'PDF أو Word أو صورة، لحد 10 ميجا',
       pf: 'البورتفوليو', pfHint: 'حط لينكات أو ملفات أو الاتنين، وتقدر تضيف أكتر من واحد.', links: 'لينكات', addLink: 'إضافة لينك تاني', linkPh: 'https://behance.net/...',
       files: 'ملفات', pfBtn: 'اختار ملفات شغلك', pfFiles: 'صور أو فيديو أو PDF أو ZIP، لحد 8 ملفات و25 ميجا للملف. الفيديو الكبير ابعته لينك.',
@@ -33,6 +35,7 @@
       other: 'العربية', back: 'Back to the website', steps: ['About you', 'The job', 'Your work', 'Last questions'],
       name: 'Full name', phone: 'WhatsApp number', phoneHint: 'Add the country code if it is not an Egyptian number', email: 'Email', city: 'City',
       job: 'What are you applying for?', salary: 'Expected salary', salaryHint: 'One number. For freelance, write what you expect per month.',
+      photo: 'Your photo', photoBtn: 'Choose your photo', photoHint: 'A clear photo of your face, JPG or PNG', needPhoto: 'Add your photo', badPhoto: 'This photo does not open, try another one',
       cv: 'Your CV', cvBtn: 'Choose your CV', cvHint: 'PDF, Word or image, up to 10 MB',
       pf: 'Portfolio', pfHint: 'Add links, files or both, as many as you need.', links: 'Links', addLink: 'Add another link', linkPh: 'https://behance.net/...',
       files: 'Files', pfBtn: 'Choose your work files', pfFiles: 'Images, video, PDF or ZIP, up to 8 files and 25 MB each. Send large videos as links.',
@@ -52,7 +55,7 @@
   var preview = /[?&]preview=1/.test(location.search);
   var C = null, step = 0, busy = false, uid = 0;
   var V = { lang: 'ar', core: {}, ans: {}, links: [''] };  // saved as a draft on this device
-  var cv = null, files = [];                               // File objects can't be saved in a draft
+  var photo = null, cv = null, files = [];                               // File objects can't be saved in a draft
   var ok = false;
 
   try { V = Object.assign(V, JSON.parse(localStorage.getItem(DRAFT) || '{}')); } catch (e) {}
@@ -195,6 +198,40 @@
       h('div', { class: 'pbar', hidden: true }, [bar])
     ]);
   }
+  function photoRequired() { return C.photoRequired !== false; }
+  // Phone photos are big: keep them sharp but small.
+  function shrink(f) {
+    return new Promise(function (res, rej) {
+      var img = new Image(), u = URL.createObjectURL(f);
+      img.onload = function () {
+        var k = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(u);
+        c.toBlob(function (b) { b && b.size < f.size ? res(new File([b], f.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' })) : res(f); }, 'image/jpeg', 0.88);
+      };
+      img.onerror = function () { URL.revokeObjectURL(u); rej(new Error('bad photo')); };
+      img.src = u;
+    });
+  }
+  function photoField() {
+    var view = h('div', { class: 'photo' }), el;
+    function draw() {
+      view.innerHTML = ''; view.hidden = !photo; box.hidden = !!photo;
+      if (!photo) return;
+      photo._url = photo._url || URL.createObjectURL(photo);
+      view.appendChild(h('img', { src: photo._url, alt: t('photo') }));
+      view.appendChild(h('button', { type: 'button', class: 'add', text: t('remove'), onclick: function () { URL.revokeObjectURL(photo._url); photo = null; draw(); } }));
+    }
+    var box = dropBox('photo', false, t('photoBtn'), t('photoHint'), function (l) {
+      var m = badFile(l[0], 'photo');
+      if (m) return el.setErr(m);
+      shrink(l[0]).then(function (f) { photo = f; draw(); el.setErr(''); }, function () { el.setErr(t('badPhoto')); });
+    });
+    el = field(t('photo'), photoRequired(), h('div', {}, [box, view]), { group: true, check: function () { return photoRequired() && !photo ? t('needPhoto') : ''; } });
+    draw();
+    return el;
+  }
   function cvField() {
     var list = h('ul', { class: 'files' }), el;
     function draw() { list.innerHTML = ''; if (cv) list.appendChild(fileRow(cv, function () { cv = null; draw(); })); box.hidden = !!cv; }
@@ -237,7 +274,7 @@
       group: true, hint: t('pfHint'), check: function () {
         var l = V.links.filter(function (x) { return String(x).trim(); });
         if (l.some(function (x) { return !goodLink(x); })) return t('badLink');
-        if (files.concat(cv || []).reduce(function (n, f) { return n + f.size; }, 0) > LIMIT.total) return t('sum');
+        if (files.concat(cv || [], photo || []).reduce(function (n, f) { return n + f.size; }, 0) > LIMIT.total) return t('sum');
         return req && !l.length && !files.length ? t('needPf') : '';
       }
     });
@@ -253,7 +290,8 @@
         core('phone', { type: 'tel', class: 'ltr', autocomplete: 'tel', maxlength: 30 }, function (v) { return digits(v).replace(/\D/g, '').length < 8 ? t('badPhone') : ''; }, t('phoneHint')),
         core('email', { type: 'email', class: 'ltr', autocomplete: 'email', maxlength: 160 }, function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : t('badEmail'); })
       ]),
-      core('city', { autocomplete: 'address-level2', maxlength: 80 })
+      core('city', { autocomplete: 'address-level2', maxlength: 80 }),
+      photoField()
     ];
     if (step === 1) return [
       field(t('job'), true, chips(openJobs().map(function (j) { return [j.id, loc(j, 'name')]; }), false, function () { return V.core.job; }, function (v) { V.core.job = v; }),
@@ -334,6 +372,7 @@
       return;
     }
     if (step < 3) { step++; draw(true); return; }
+    if (photoRequired() && !photo) { step = 0; draw(true); return; }
     if (!cv) { step = 2; draw(true); return; }
     send();
   });
@@ -361,12 +400,12 @@
   function send() {
     if (preview) return alertMsg(t('preview'));
     busy = true; alertMsg('');
-    var go = $('go'), all = [cv].concat(files), total = all.reduce(function (s, f) { return s + f.size; }, 0), sent = all.map(function () { return 0; }), ticket;
+    var go = $('go'), all = [cv].concat(photo || [], files), total = all.reduce(function (s, f) { return s + f.size; }, 0), sent = all.map(function () { return 0; }), ticket;
     go.disabled = true; $('prev').disabled = true;
     function progress() { go.textContent = t('up') + ' ' + Math.min(99, Math.round(sent.reduce(function (a, b) { return a + b; }, 0) / total * 100)) + '%'; }
     progress();
 
-    api({ action: 'start', files: all.map(function (f, i) { return { kind: i ? 'portfolio' : 'cv', name: f.name, size: f.size }; }) })
+    api({ action: 'start', files: all.map(function (f, i) { return { kind: f === cv ? 'cv' : f === photo ? 'photo' : 'portfolio', name: f.name, size: f.size }; }) })
       .then(function (r) {
         ticket = r.ticket;
         return all.reduce(function (p, f, i) {
