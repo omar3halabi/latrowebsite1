@@ -23,7 +23,7 @@
     "text": "Latro media agency runs social media, paid ads, production, design and SEO for brands that want to be seen and remembered.",
     "primaryBtn": "Start a project",
     "secondaryBtn": "See our services",
-    "video": "img/intro.mp4",
+    "video": "https://drive.google.com/file/d/1aRK6FeW0eMP6f-kL8_7H02wgkEyYBVqT/view",
     "shootingLabel": "Now shooting",
     "rotating": [
       "Social media",
@@ -238,5 +238,568 @@
     "company": "Latro Egypt",
     "creditText": "Built by the Latro technical team",
     "creditUrl": "https://www.instagram.com/latro.service?igsh=dGMzajNybXd0YWNn"
+  },
+  "careers": {
+    "enabled": true,
+    "sectionTitle": "Want to work with us?",
+    "sectionText": "We are always looking for people who make good work. Send us yours.",
+    "button": "Apply for a job",
+    "titleAr": "اشتغل مع LATRO",
+    "titleEn": "Work with LATRO",
+    "introAr": "جاوب على كام سؤال، وارفع الـ CV وشغلك. هنراجع طلبك ونتواصل معاك لو مناسب.",
+    "introEn": "Answer a few questions, then add your CV and your work. We review every application and contact you if it is a match.",
+    "closedAr": "التقديم مقفول دلوقتي. تابعنا على انستجرام عشان تعرف أول ما يفتح.",
+    "closedEn": "Applications are closed right now. Follow us on Instagram to hear when they open.",
+    "thanksAr": "هنراجعه، ولو مناسب هنكلمك على الواتساب.",
+    "thanksEn": "We will review it and message you on WhatsApp if it is a match.",
+    "currencyAr": "جنيه مصري في الشهر",
+    "currencyEn": "EGP per month",
+    "jobs": [
+      {
+        "id": "reels",
+        "nameAr": "ريل كريتور (تصوير ومونتاج)",
+        "nameEn": "Reel creator (filming and editing)",
+        "open": true,
+        "portfolioRequired": true,
+        "questions": [
+          {
+            "id": "tools",
+            "type": "multi",
+            "labelAr": "بتمنتج على إيه؟",
+            "labelEn": "What do you edit with?",
+            "hintAr": "",
+            "hintEn": "",
+            "optionsAr": [
+              "CapCut",
+              "Premiere Pro",
+              "After Effects",
+              "DaVinci Resolve",
+              "برنامج تاني"
+            ],
+            "optionsEn": [
+              "CapCut",
+              "Premiere Pro",
+              "After Effects",
+              "DaVinci Resolve",
+              "Something else"
+            ],
+            "required": true
+          },
+          {
+            "id": "gear",
+            "type": "text",
+            "labelAr": "معاك معدات تصوير؟ اكتب نوع الكاميرا أو الموبايل والإضاءة والمايك",
+            "labelEn": "Your gear: camera or phone, lights and microphone",
+            "hintAr": "",
+            "hintEn": "",
+            "optionsAr": [],
+            "optionsEn": [],
+            "required": true
+          },
+          {
+            "id": "time",
+            "type": "select",
+            "labelAr": "ريل 30 ثانية بياخد منك قد إيه مونتاج؟",
+            "labelEn": "How long does it take you to edit a 30-second reel?",
+            "hintAr": "",
+            "hintEn": "",
+            "optionsAr": [
+              "أقل من 3 ساعات",
+              "من 3 لـ 6 ساعات",
+              "يوم كامل",
+              "أكتر من يوم"
+            ],
+            "optionsEn": [
+              "Under 3 hours",
+              "3 to 6 hours",
+              "A full day",
+              "More than a day"
+            ],
+            "required": true
+          },
+          {
+            "id": "travel",
+            "type": "select",
+            "labelAr": "تقدر تنزل تصوير عند العملاء؟",
+            "labelEn": "Can you film at client locations?",
+            "hintAr": "",
+            "hintEn": "",
+            "optionsAr": [
+              "أيوه",
+              "في أيام معينة",
+              "لا"
+            ],
+            "optionsEn": [
+              "Yes",
+              "On certain days",
+              "No"
+            ],
+            "required": true
+          }
+        ]
+      },
+      {
+        "id": "designer",
+        "nameAr": "جرافيك ديزاينر",
+        "nameEn": "Graphic designer",
+        "open": true,
+        "portfolioRequired": true,
+        "questions": [
+          {
+            "id": "tools",
+            "type": "multi",
+            "labelAr": "بتشتغل على إيه؟",
+            "labelEn": "What do you design with?",
+            "hintAr": "",
+            "hintEn": "",
+            "optionsAr": [
+              "Photoshop",
+              "Illustrator",
+              "InDesign",
+              "Figma",
+              "أدوات ذكاء اصطناعي",
+              "برنامج تاني"
+            ],
+            "optionsEn": [
+              "Photoshop",
+              "Illustrator",
+              "InDesign",
+              "Figma",
+              "AI tools",
+              "Something else"
+            ],
+            "required": true
+          },
+          {
+            "id": "field",
+            "type": "multi",
+            "labelAr": "أقوى حاجة عندك",
+            "labelEn": "Your strongest areas",
+            "hintAr": "",
+            "hintEn": "",
+            "optionsAr": [
+              "سوشيال ميديا",
+              "هوية بصرية",
+              "مطبوعات ومنيوهات",
+              "موشن جرافيك"
+            ],
+            "optionsEn": [
+              "Social media",
+              "Brand identity",
+              "Print and menus",
+              "Motion graphics"
+            ],
+            "required": true
+          },
+          {
+            "id": "daily",
+            "type": "number",
+            "labelAr": "كام بوست سوشيال ميديا تقدر تخلص في اليوم بجودة كويسة؟",
+            "labelEn": "How many good social posts can you finish in a day?",
+            "hintAr": "",
+            "hintEn": "",
+            "optionsAr": [],
+            "optionsEn": [],
+            "required": true
+          }
+        ]
+      },
+      {
+        "id": "content",
+        "nameAr": "كونتنت كريتور (كتابة محتوى)",
+        "nameEn": "Content creator (writing)",
+        "open": true,
+        "portfolioRequired": true,
+        "questions": [
+          {
+            "id": "test",
+            "type": "textarea",
+            "labelAr": "اكتب كابشن لمطعم بينزل طبق جديد، مع أول جملة تشد في الريل",
+            "labelEn": "Write a caption for a restaurant launching a new dish, plus the opening line for its reel",
+            "hintAr": "ده بيساعدنا نشوف أسلوبك، سطرين أو تلاتة كفاية",
+            "hintEn": "Two or three lines are enough to show your style",
+            "optionsAr": [],
+            "optionsEn": [],
+            "required": true
+          },
+          {
+            "id": "dialect",
+            "type": "multi",
+            "labelAr": "بتكتب بإيه؟",
+            "labelEn": "What do you write in?",
+            "hintAr": "",
+            "hintEn": "",
+            "optionsAr": [
+              "عامية مصرية",
+              "فصحى",
+              "لهجة خليجية",
+              "إنجليزي"
+            ],
+            "optionsEn": [
+              "Egyptian Arabic",
+              "Formal Arabic",
+              "Gulf Arabic",
+              "English"
+            ],
+            "required": true
+          },
+          {
+            "id": "plan",
+            "type": "select",
+            "labelAr": "عملت خطة محتوى شهرية قبل كده؟",
+            "labelEn": "Have you built a monthly content plan before?",
+            "hintAr": "",
+            "hintEn": "",
+            "optionsAr": [
+              "أيوه، لوحدي",
+              "أيوه، مع فريق",
+              "لا"
+            ],
+            "optionsEn": [
+              "Yes, on my own",
+              "Yes, with a team",
+              "No"
+            ],
+            "required": true
+          }
+        ]
+      },
+      {
+        "id": "account",
+        "nameAr": "أكاونت مانيجر",
+        "nameEn": "Account manager",
+        "open": true,
+        "portfolioRequired": false,
+        "questions": [
+          {
+            "id": "clients",
+            "type": "number",
+            "labelAr": "أكبر عدد عملاء تابعتهم في نفس الوقت",
+            "labelEn": "Most clients you have handled at once",
+            "hintAr": "",
+            "hintEn": "",
+            "optionsAr": [],
+            "optionsEn": [],
+            "required": true
+          },
+          {
+            "id": "angry",
+            "type": "textarea",
+            "labelAr": "عميل متضايق من نتيجة الشهر. هترد عليه تقوله إيه؟",
+            "labelEn": "A client is unhappy with this month's results. What do you say?",
+            "hintAr": "",
+            "hintEn": "",
+            "optionsAr": [],
+            "optionsEn": [],
+            "required": true
+          },
+          {
+            "id": "tools",
+            "type": "multi",
+            "labelAr": "استخدمت إيه قبل كده؟",
+            "labelEn": "What have you used?",
+            "hintAr": "",
+            "hintEn": "",
+            "optionsAr": [
+              "Meta Business Suite",
+              "Google Sheets",
+              "برنامج إدارة مهام",
+              "ولا واحد منهم"
+            ],
+            "optionsEn": [
+              "Meta Business Suite",
+              "Google Sheets",
+              "A task manager",
+              "None of these"
+            ],
+            "required": true
+          }
+        ]
+      },
+      {
+        "id": "media-buyer",
+        "nameAr": "ميديا باير (إعلانات ممولة)",
+        "nameEn": "Media buyer (paid ads)",
+        "open": true,
+        "portfolioRequired": false,
+        "questions": [
+          {
+            "id": "platforms",
+            "type": "multi",
+            "labelAr": "شغلت إعلانات على إيه؟",
+            "labelEn": "Where have you run ads?",
+            "hintAr": "",
+            "hintEn": "",
+            "optionsAr": [
+              "Meta",
+              "TikTok",
+              "Google",
+              "Snapchat",
+              "منصة تانية"
+            ],
+            "optionsEn": [
+              "Meta",
+              "TikTok",
+              "Google",
+              "Snapchat",
+              "Another platform"
+            ],
+            "required": true
+          },
+          {
+            "id": "budget",
+            "type": "text",
+            "labelAr": "أكبر ميزانية شهرية أدرتها، واكتب العملة",
+            "labelEn": "Largest monthly budget you managed, with the currency",
+            "hintAr": "",
+            "hintEn": "",
+            "optionsAr": [],
+            "optionsEn": [],
+            "required": true
+          },
+          {
+            "id": "result",
+            "type": "textarea",
+            "labelAr": "احكيلنا عن حملة نجحت معاك بالأرقام",
+            "labelEn": "Tell us about a campaign that worked, with numbers",
+            "hintAr": "الهدف، المصروف، والنتيجة",
+            "hintEn": "The goal, the spend and the result",
+            "optionsAr": [],
+            "optionsEn": [],
+            "required": true
+          }
+        ]
+      },
+      {
+        "id": "strategist",
+        "nameAr": "ماركتينج استراتيجست",
+        "nameEn": "Marketing strategist",
+        "open": true,
+        "portfolioRequired": false,
+        "questions": [
+          {
+            "id": "plan",
+            "type": "textarea",
+            "labelAr": "كافيه جديد فاتح في القاهرة. إيه أول 3 خطوات هتعملهم في التسويق؟",
+            "labelEn": "A new cafe opens in Cairo. What are your first three marketing steps?",
+            "hintAr": "",
+            "hintEn": "",
+            "optionsAr": [],
+            "optionsEn": [],
+            "required": true
+          },
+          {
+            "id": "measure",
+            "type": "textarea",
+            "labelAr": "بتعرف إزاي إن الخطة ناجحة؟",
+            "labelEn": "How do you know a plan is working?",
+            "hintAr": "",
+            "hintEn": "",
+            "optionsAr": [],
+            "optionsEn": [],
+            "required": true
+          }
+        ]
+      },
+      {
+        "id": "other",
+        "nameAr": "مجال تاني",
+        "nameEn": "Something else",
+        "open": true,
+        "portfolioRequired": false,
+        "questions": [
+          {
+            "id": "role",
+            "type": "text",
+            "labelAr": "إيه المجال اللي بتقدم عليه؟",
+            "labelEn": "What role are you applying for?",
+            "hintAr": "",
+            "hintEn": "",
+            "optionsAr": [],
+            "optionsEn": [],
+            "required": true
+          },
+          {
+            "id": "skills",
+            "type": "textarea",
+            "labelAr": "إيه أهم مهاراتك فيه؟",
+            "labelEn": "What are your main skills in it?",
+            "hintAr": "",
+            "hintEn": "",
+            "optionsAr": [],
+            "optionsEn": [],
+            "required": true
+          }
+        ]
+      }
+    ],
+    "jobQuestions": [
+      {
+        "id": "worktype",
+        "type": "select",
+        "labelAr": "نوع الدوام اللي يناسبك",
+        "labelEn": "Type of work you want",
+        "hintAr": "",
+        "hintEn": "",
+        "optionsAr": [
+          "دوام كامل",
+          "دوام جزئي",
+          "فريلانس",
+          "تدريب"
+        ],
+        "optionsEn": [
+          "Full time",
+          "Part time",
+          "Freelance",
+          "Internship"
+        ],
+        "required": true
+      },
+      {
+        "id": "place",
+        "type": "select",
+        "labelAr": "مكان العمل المناسب",
+        "labelEn": "Where can you work?",
+        "hintAr": "",
+        "hintEn": "",
+        "optionsAr": [
+          "من المكتب في القاهرة",
+          "عن بعد",
+          "الاتنين مناسبين"
+        ],
+        "optionsEn": [
+          "At the Cairo office",
+          "Remote",
+          "Either works"
+        ],
+        "required": true
+      },
+      {
+        "id": "exp",
+        "type": "select",
+        "labelAr": "سنين الخبرة في المجال",
+        "labelEn": "Years of experience",
+        "hintAr": "",
+        "hintEn": "",
+        "optionsAr": [
+          "لسه ببدأ",
+          "أقل من سنة",
+          "من سنة لسنتين",
+          "من 3 لـ 5 سنين",
+          "أكتر من 5 سنين"
+        ],
+        "optionsEn": [
+          "Just starting",
+          "Less than 1 year",
+          "1 to 2 years",
+          "3 to 5 years",
+          "More than 5 years"
+        ],
+        "required": true
+      },
+      {
+        "id": "last",
+        "type": "text",
+        "labelAr": "آخر مكان اشتغلت فيه ودورك هناك",
+        "labelEn": "Last workplace and your role there",
+        "hintAr": "لو دي أول تجربة ليك سيبها فاضية",
+        "hintEn": "Leave it empty if this is your first job",
+        "optionsAr": [],
+        "optionsEn": [],
+        "required": false
+      },
+      {
+        "id": "start",
+        "type": "select",
+        "labelAr": "تقدر تبدأ إمتى؟",
+        "labelEn": "When can you start?",
+        "hintAr": "",
+        "hintEn": "",
+        "optionsAr": [
+          "فوراً",
+          "خلال أسبوعين",
+          "خلال شهر",
+          "بعد أكتر من شهر"
+        ],
+        "optionsEn": [
+          "Right away",
+          "Within 2 weeks",
+          "Within a month",
+          "After more than a month"
+        ],
+        "required": true
+      }
+    ],
+    "finalQuestions": [
+      {
+        "id": "best",
+        "type": "textarea",
+        "labelAr": "احكيلنا عن أكتر شغل انت فخور بيه، ودورك فيه كان إيه بالظبط",
+        "labelEn": "Tell us about the work you are proudest of, and exactly what you did on it",
+        "hintAr": "",
+        "hintEn": "",
+        "optionsAr": [],
+        "optionsEn": [],
+        "required": true
+      },
+      {
+        "id": "deadline",
+        "type": "textarea",
+        "labelAr": "عندك تسليم بكرة والعميل طلب تعديل كبير النهارده. هتتصرف إزاي؟",
+        "labelEn": "A delivery is due tomorrow and the client asks for a big change today. What do you do?",
+        "hintAr": "",
+        "hintEn": "",
+        "optionsAr": [],
+        "optionsEn": [],
+        "required": true
+      },
+      {
+        "id": "why",
+        "type": "textarea",
+        "labelAr": "ليه عايز تشتغل مع LATRO؟",
+        "labelEn": "Why do you want to work with LATRO?",
+        "hintAr": "",
+        "hintEn": "",
+        "optionsAr": [],
+        "optionsEn": [],
+        "required": true
+      },
+      {
+        "id": "source",
+        "type": "select",
+        "labelAr": "عرفت عن الوظيفة منين؟",
+        "labelEn": "How did you hear about us?",
+        "hintAr": "",
+        "hintEn": "",
+        "optionsAr": [
+          "انستجرام",
+          "فيسبوك",
+          "لينكدإن",
+          "حد من الفريق",
+          "من الموقع",
+          "مكان تاني"
+        ],
+        "optionsEn": [
+          "Instagram",
+          "Facebook",
+          "LinkedIn",
+          "Someone on the team",
+          "The website",
+          "Somewhere else"
+        ],
+        "required": false
+      },
+      {
+        "id": "notes",
+        "type": "textarea",
+        "labelAr": "حابب تضيف حاجة؟",
+        "labelEn": "Anything you want to add?",
+        "hintAr": "",
+        "hintEn": "",
+        "optionsAr": [],
+        "optionsEn": [],
+        "required": false
+      }
+    ]
   }
 }
