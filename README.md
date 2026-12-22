@@ -36,16 +36,9 @@
 | `careers.html`, `careers.css`, `careers.js` | صفحة التقديم (عربي وإنجليزي) |
 | `careers-default.json` | الوظائف والأسئلة الجاهزة، لحد أول حفظ من اللوحة |
 | `api/apply.js`, `api/applications.js`, `lib/careers.js` | استقبال الطلبات وعرضها في اللوحة |
-| `supabase/setup.sql` | بيجهز الجدول ومكان الملفات في Supabase |
+| `package.json` | مكتبة التخزين `@vercel/blob` |
 
-الـ CV والبورتفوليو والبيانات بتتحفظ في Supabase في مكان مقفول، ومش بتتحط على GitHub لأن الريبو Public.
+الـ CV والبورتفوليو والبيانات بتتحفظ في مخزن خاص (Private Blob) على Vercel، ومش بتتحط على GitHub لأن الريبو Public.
 
-### التفعيل (مرة واحدة)
-1. افتح مشروعك على Supabase (ينفع نفس مشروع نظام الشغل) ← **SQL Editor** ← الصق محتوى `supabase/setup.sql` ← **Run**.
-2. من Supabase ← Settings ← API Keys، خد رابط المشروع والمفتاح السري (Secret key أو service_role).
-3. من Vercel ← مشروع البورتفوليو ← Settings ← Environment Variables، ضيف:
-   - `SUPABASE_URL` = رابط المشروع
-   - `SUPABASE_SERVICE_KEY` = المفتاح السري
-4. Deployments ← آخر نشر ← **Redeploy**.
-
-> المفتاح السري بيفتح كل بيانات مشروع Supabase. حطه في Vercel بس، ومتكتبوش في أي ملف أو شات.
+- المخزن متوصل بالمشروع من Vercel ← المشروع ← **Storage**. مفيش مفتاح بتنسخه.
+- الباقة المجانية فيها 1 جيجا. الموقع بيوقف استقبال ملفات جديدة عند 900 ميجا، فاحذف الطلبات القديمة من اللوحة عشان تفضي مساحة.

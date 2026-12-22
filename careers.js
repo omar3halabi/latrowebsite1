@@ -4,7 +4,7 @@
      Until the first save from the dashboard, careers-default.json is used. */
 
   var MB = 1048576;
-  var LIMIT = { cv: 10 * MB, portfolio: 50 * MB, files: 8, links: 8 };
+  var LIMIT = { cv: 10 * MB, portfolio: 25 * MB, total: 60 * MB, files: 8, links: 8 };
   var EXT = {
     cv: 'pdf,doc,docx,jpg,jpeg,png'.split(','),
     portfolio: 'pdf,jpg,jpeg,png,webp,gif,mp4,mov,webm,zip,rar,ppt,pptx,doc,docx,psd,ai'.split(',')
@@ -18,15 +18,15 @@
       job: 'بتقدّم على إيه؟', salary: 'الراتب المتوقع', salaryHint: 'اكتب رقم واحد. لو فريلانس، اكتب المتوقع في الشهر.',
       cv: 'الـ CV', cvBtn: 'اختار ملف الـ CV', cvHint: 'PDF أو Word أو صورة، لحد 10 ميجا',
       pf: 'البورتفوليو', pfHint: 'حط لينكات أو ملفات أو الاتنين، وتقدر تضيف أكتر من واحد.', links: 'لينكات', addLink: 'إضافة لينك تاني', linkPh: 'https://behance.net/...',
-      files: 'ملفات', pfBtn: 'اختار ملفات شغلك', pfFiles: 'صور أو فيديو أو PDF أو ZIP، لحد 8 ملفات و50 ميجا للملف',
+      files: 'ملفات', pfBtn: 'اختار ملفات شغلك', pfFiles: 'صور أو فيديو أو PDF أو ZIP، لحد 8 ملفات و25 ميجا للملف. الفيديو الكبير ابعته لينك.',
       optional: '(اختياري)', next: 'التالي', prev: 'السابق', send: 'إرسال الطلب', remove: 'إزالة', removeLink: 'إزالة اللينك',
       consent: 'موافق إن LATRO تحتفظ ببياناتي وملفاتي عشان تراجع طلبي وتتواصل معايا.',
       need: 'الخانة دي مطلوبة', pick: 'اختار إجابة', badPhone: 'الرقم مش كامل', badEmail: 'راجع الإيميل، مثال: name@gmail.com', badNum: 'اكتب رقم صحيح',
       badLink: 'اللينك مش صحيح، انسخه كامل من المتصفح', needCv: 'ارفع الـ CV', needPf: 'ضيف لينك واحد أو ملف واحد على الأقل', needOk: 'لازم توافق عشان نقدر نستلم طلبك',
-      type: 'نوع الملف مش مدعوم: ', big: 'الملف أكبر من المسموح: ', empty: 'الملف فاضي: ', many: 'أقصى عدد 8 ملفات',
+      type: 'نوع الملف مش مدعوم: ', big: 'الملف أكبر من المسموح: ', empty: 'الملف فاضي: ', many: 'أقصى عدد 8 ملفات', sum: 'مجموع الملفات أكبر من 60 ميجا. ابعت الكبير منهم لينك.',
       up: 'جاري رفع الملفات', saving: 'جاري حفظ الطلب', thanks: 'طلبك وصل', ref: 'رقم الطلب: ', home: 'رجوع للموقع', closed: 'التقديم مقفول',
       e_upload: 'ملف مترفعش. إجاباتك محفوظة، اتأكد من النت ودوس إرسال تاني.', e_too_many: 'اتبعت كذا طلب من عندك في آخر ساعة. جرب بعد ساعة.',
-      e_not_configured: 'استقبال الطلبات لسه متفعّلش. جرب في وقت تاني.', e_server: 'الطلب متبعتش. إجاباتك محفوظة، دوس إرسال تاني بعد دقيقة.',
+      e_full: 'مساحة الملفات مليانة دلوقتي. شيل ملفات البورتفوليو وحطها لينكات، وابعت تاني.', e_not_configured: 'استقبال الطلبات لسه متفعّلش. جرب في وقت تاني.', e_server: 'الطلب متبعتش. إجاباتك محفوظة، دوس إرسال تاني بعد دقيقة.',
       e_load: 'مقدرناش نفتح صفحة التقديم. اعمل تحديث للصفحة.', preview: 'دي معاينة من لوحة التحكم، الإرسال مقفول فيها.'
     },
     en: {
@@ -35,15 +35,15 @@
       job: 'What are you applying for?', salary: 'Expected salary', salaryHint: 'One number. For freelance, write what you expect per month.',
       cv: 'Your CV', cvBtn: 'Choose your CV', cvHint: 'PDF, Word or image, up to 10 MB',
       pf: 'Portfolio', pfHint: 'Add links, files or both, as many as you need.', links: 'Links', addLink: 'Add another link', linkPh: 'https://behance.net/...',
-      files: 'Files', pfBtn: 'Choose your work files', pfFiles: 'Images, video, PDF or ZIP, up to 8 files and 50 MB each',
+      files: 'Files', pfBtn: 'Choose your work files', pfFiles: 'Images, video, PDF or ZIP, up to 8 files and 25 MB each. Send large videos as links.',
       optional: '(optional)', next: 'Next', prev: 'Previous', send: 'Send application', remove: 'Remove', removeLink: 'Remove link',
       consent: 'I agree that LATRO keeps my details and files to review my application and contact me.',
       need: 'This field is required', pick: 'Choose an answer', badPhone: 'The number is incomplete', badEmail: 'Check the email, for example name@gmail.com', badNum: 'Enter a valid number',
       badLink: 'This link is not valid, copy it in full from the browser', needCv: 'Add your CV', needPf: 'Add at least one link or one file', needOk: 'We need your agreement to receive the application',
-      type: 'This file type is not supported: ', big: 'This file is over the size limit: ', empty: 'This file is empty: ', many: 'The limit is 8 files',
+      type: 'This file type is not supported: ', big: 'This file is over the size limit: ', empty: 'This file is empty: ', many: 'The limit is 8 files', sum: 'Your files are over 60 MB in total. Send the large ones as links.',
       up: 'Uploading files', saving: 'Saving your application', thanks: 'Application received', ref: 'Application number: ', home: 'Back to the website', closed: 'Applications are closed',
       e_upload: 'A file did not upload. Your answers are saved, check your connection and send again.', e_too_many: 'Several applications were sent from here in the last hour. Try again in an hour.',
-      e_not_configured: 'We are not receiving applications yet. Please try again later.', e_server: 'The application was not sent. Your answers are saved, try again in a minute.',
+      e_full: 'File storage is full right now. Send your portfolio as links instead of files and try again.', e_not_configured: 'We are not receiving applications yet. Please try again later.', e_server: 'The application was not sent. Your answers are saved, try again in a minute.',
       e_load: 'We could not open the application page. Refresh the page.', preview: 'This is a dashboard preview, so sending is turned off.'
     }
   };
@@ -237,6 +237,7 @@
       group: true, hint: t('pfHint'), check: function () {
         var l = V.links.filter(function (x) { return String(x).trim(); });
         if (l.some(function (x) { return !goodLink(x); })) return t('badLink');
+        if (files.concat(cv || []).reduce(function (n, f) { return n + f.size; }, 0) > LIMIT.total) return t('sum');
         return req && !l.length && !files.length ? t('needPf') : '';
       }
     });
@@ -351,8 +352,6 @@
     return new Promise(function (res, rej) {
       var x = new XMLHttpRequest();
       x.open('PUT', url);
-      x.setRequestHeader('Content-Type', f.type || 'application/octet-stream');
-      x.setRequestHeader('x-upsert', 'true');
       x.upload.onprogress = function (e) { onProgress(e.loaded); };
       x.onload = function () { x.status < 300 ? res() : rej({ code: 'upload' }); };
       x.onerror = x.onabort = function () { rej({ code: 'upload' }); };

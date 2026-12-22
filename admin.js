@@ -819,9 +819,9 @@
     });
   }
   function appsError(e) {
-    if (e && e.code === 'not_configured') return 'استقبال الطلبات لسه متفعّلش. ضيف SUPABASE_URL و SUPABASE_SERVICE_KEY في Vercel واعمل Redeploy. الخطوات في ملف README.';
+    if (e && e.code === 'not_configured') return 'استقبال الطلبات لسه متفعّلش. من Vercel ← المشروع ← Storage، اتأكد إن مخزن الملفات (Blob) متوصل بالمشروع واعمل Redeploy.';
     if (e && e.status === 401) return 'اعمل تسجيل خروج من الإعدادات وادخل بالباسورد تاني عشان تشوف الطلبات.';
-    if (e && e.status === 502) return 'مقدرتش أوصل لقاعدة البيانات. اتأكد إنك شغّلت ملف supabase/setup.sql وإن مشروع Supabase شغال.';
+    if (e && e.status === 502) return 'مقدرتش أوصل لمخزن الطلبات. جرب بعد دقيقة، ولو فضلت راجع Storage في Vercel.';
     if (e && e.status === 404) return 'خدمة الطلبات مش موجودة. اتأكد إن فولدر api و lib اترفعوا.';
     return 'مقدرتش أحمّل الطلبات. اتأكد من النت وجرب تاني.';
   }
