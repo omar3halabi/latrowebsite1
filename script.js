@@ -99,6 +99,13 @@
     setText('fName', fm.name); setText('fBrand', fm.brand); setText('fMsg', fm.message); setText('fBtn', fm.button);
     CONTACT_EMAIL = ct.email || CONTACT_EMAIL;
 
+    var cr = c.careers;
+    if (cr) {
+      setText('careersTitle', cr.sectionTitle); setText('careersText', cr.sectionText); setText('careersBtn', cr.button);
+      $('careers').hidden = !cr.enabled;
+      if (/[?&]preview=1/.test(location.search)) $('careersBtn').href = 'careers.html?preview=1';
+    }
+
     setText('footCompany', ft.company); setText('footCredit', ft.creditText); setAttr('footCredit', 'href', ft.creditUrl);
   }
 

@@ -149,3 +149,41 @@ html,body{overflow-x:hidden;max-width:100%}
 .login-box .btn{width:100%;padding:.75rem}
 .login-err{background:#fbeaea;color:var(--bad);border-radius:10px;padding:.6rem .8rem;font-size:.88rem;width:100%}
 body.locked .side,body.locked .main{visibility:hidden}
+
+/* careers */
+.jobs-link{padding-bottom:0}
+.jobs-link + .site-link{margin-top:0}
+#sections .count{margin-inline-start:auto;background:#fff;color:var(--ink);border-radius:99px;font-size:.75rem;font-weight:700;padding:0 .5rem;min-width:1.5rem;text-align:center}
+#sections button[aria-current="true"] .count{background:var(--ink);color:#fff}
+.field select,.filters select,.filters input,.app-side select{border:1px solid var(--line);border-radius:10px;padding:.6rem .75rem;background:#fbfbfa;min-width:0;width:100%}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr auto auto;gap:.6rem;align-items:center;margin-bottom:1rem}
+.st{font-size:.78rem;font-weight:600;border-radius:99px;padding:.1rem .65rem;border:1.5px solid var(--ink);white-space:nowrap}
+.st.new{background:var(--ink);color:#fff}
+.st.accepted{border-color:var(--ok);color:var(--ok)}
+.st.rejected{border-color:var(--line);color:var(--mute)}
+.app .item-head .ttl{display:grid;line-height:1.45}
+.app .item-head .ttl small{margin:0;overflow:hidden;text-overflow:ellipsis}
+.app .pay{font-weight:600;white-space:nowrap;font-size:.9rem}
+.app-body{display:grid;grid-template-columns:1fr 260px;gap:1.5rem;padding-top:1rem}
+.app-body h3{font-size:.95rem;margin:0 0 .5rem}
+.app-main{display:grid;gap:1.3rem;min-width:0;align-content:start}
+.app-side{display:grid;gap:.8rem;align-content:start}
+.app-side textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:.6rem .75rem;min-height:110px;resize:vertical;background:#fbfbfa}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:.25rem 1rem}
+.kv dt{color:var(--mute)}
+.kv dd{margin:0;overflow-wrap:anywhere}
+.qa{display:grid;gap:.9rem}
+.qa dt{font-weight:600}
+.qa dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:#333}
+.att{list-style:none;padding:0;display:grid;gap:.4rem}
+.att li{display:flex;align-items:center;gap:.5rem;border:1px solid var(--line);border-radius:10px;padding:.4rem .6rem}
+.att .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.att small{color:var(--mute);white-space:nowrap}
+@media (max-width:860px){
+  .filters{grid-template-columns:1fr 1fr}
+  .filters input{grid-column:1/-1}
+  .app-body{grid-template-columns:minmax(0,1fr)}
+  .app .item-head{flex-wrap:wrap}
+  .app .item-head .ttl{flex-basis:100%}
+  .app .item-head .ttl small{display:block}
+}

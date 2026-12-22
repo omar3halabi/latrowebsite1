@@ -136,7 +136,14 @@
         return r.json();
       });
     }).then(function (c) {
+      if (c.careers) return c;
+      // first time: start from the ready-made jobs and questions
+      return fetch('careers-default.json?v=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('careers-default.json ' + r.status); return r.json(); })
+        .then(function (d) { c.careers = d; return c; }, function (e) { console.warn(e); return c; });
+    }).then(function (c) {
       content = c;
+      loadApps();
       savedJSON = JSON.stringify(content);
       pending = {};
       changed(true);
@@ -214,6 +221,14 @@
     cb.checked = !!getAt(path);
     cb.addEventListener('change', function () { setAt(path, cb.checked); if (o.onInput) o.onInput(); });
     return h('div', { class: 'field' + (o.full ? ' full' : '') }, [h('label', { class: 'check' }, [cb, label]), o.hint ? h('small', { text: o.hint }) : null]);
+  }
+
+  function fSelect(label, path, options, o) {
+    o = o || {};
+    var sel = h('select', {}, options.map(function (x) { return h('option', { value: x[0], text: x[1] }); }));
+    sel.value = getAt(path) || options[0][0];
+    sel.addEventListener('change', function () { setAt(path, sel.value); if (o.onInput) o.onInput(); });
+    return h('div', { class: 'field' }, [h('label', { text: label }), sel, o.hint ? h('small', { text: o.hint }) : null]);
   }
 
   /* media: image / video picker with preview */
@@ -428,6 +443,9 @@
     { id: 'footer', ico: '▁', title: 'الفوتر' },
     { id: 'seo', ico: '⌕', title: 'جوجل و SEO' },
     { sep: true },
+    { id: 'applications', ico: '✦', title: 'طلبات التوظيف' },
+    { id: 'careers', ico: '✎', title: 'الوظائف والأسئلة' },
+    { sep: true },
     { id: 'settings', ico: '⚙', title: 'الربط والإعدادات' }
   ];
 
@@ -613,6 +631,45 @@
       ];
     },
 
+    applications: function () { return renderApps(); },
+
+    careers: function () {
+      if (!content.careers) return [card('الوظائف والأسئلة', [h('p', { text: 'ملف careers-default.json مش مرفوع مع ملفات الموقع. ارفعه واعمل تحديث للصفحة.' })])];
+      return [
+        card('زرار التقديم في آخر الموقع', [grid([
+          fBool('التقديم مفتوح', ['careers', 'enabled'], { full: true, hint: 'لو قفلته، الزرار بيختفي من الموقع وصفحة التقديم بتقول إن التقديم مقفول.' }),
+          fText('العنوان', ['careers', 'sectionTitle']),
+          fText('نص الزرار', ['careers', 'button']),
+          fText('الوصف', ['careers', 'sectionText'], { full: true })
+        ])]),
+        card('الوظائف', [fList(['careers', 'jobs'], {
+          title: function (j) { return j.nameAr || j.nameEn; },
+          chip: function (j) { return j.open ? '' : 'مقفولة'; },
+          newItem: function () { return { id: newId(), nameAr: '', nameEn: '', open: true, portfolioRequired: true, questions: [] }; },
+          addLabel: 'إضافة وظيفة',
+          fields: function (p, repaint) {
+            return [
+              fText('اسم الوظيفة بالعربي', p.concat('nameAr'), { onInput: repaint }),
+              fText('اسم الوظيفة بالإنجليزي', p.concat('nameEn'), { onInput: repaint }),
+              fBool('مفتوحة للتقديم', p.concat('open'), { onInput: repaint }),
+              fBool('البورتفوليو إجباري', p.concat('portfolioRequired')),
+              h('div', { class: 'field full' }, [h('label', { text: 'أسئلة الوظيفة دي بس' }), questionList(p.concat('questions'))])
+            ];
+          }
+        })], 'اللي بيقدّم بيشوف الوظائف المفتوحة بس.'),
+        card('أسئلة لكل المتقدمين: خطوة الوظيفة', [questionList(['careers', 'jobQuestions'])]),
+        card('أسئلة لكل المتقدمين: آخر خطوة', [questionList(['careers', 'finalQuestions'])],
+          'الاسم والواتساب والإيميل والمدينة والراتب المتوقع والـ CV والبورتفوليو ثابتين في الفورم ومش محتاج تضيفهم.'),
+        card('كلام صفحة التقديم', [grid([
+          fText('العنوان بالعربي', ['careers', 'titleAr']), fText('العنوان بالإنجليزي', ['careers', 'titleEn']),
+          fText('المقدمة بالعربي', ['careers', 'introAr'], { area: true }), fText('المقدمة بالإنجليزي', ['careers', 'introEn'], { area: true }),
+          fText('رسالة بعد الإرسال بالعربي', ['careers', 'thanksAr'], { area: true }), fText('رسالة بعد الإرسال بالإنجليزي', ['careers', 'thanksEn'], { area: true }),
+          fText('رسالة لما التقديم يقفل بالعربي', ['careers', 'closedAr'], { area: true }), fText('رسالة لما التقديم يقفل بالإنجليزي', ['careers', 'closedEn'], { area: true }),
+          fText('عملة الراتب بالعربي', ['careers', 'currencyAr']), fText('عملة الراتب بالإنجليزي', ['careers', 'currencyEn'])
+        ])])
+      ];
+    },
+
     settings: function () {
       var s = settings;
       var note = h('div');
@@ -718,13 +775,194 @@
     }
   };
 
+  /* ---------- careers: questions ---------- */
+  function newId() { return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+  var QTYPES = [['text', 'سطر واحد'], ['textarea', 'إجابة طويلة'], ['select', 'اختيار واحد'], ['multi', 'أكتر من اختيار'], ['number', 'رقم'], ['url', 'لينك']];
+  function questionList(path) {
+    return fList(path, {
+      title: function (q) { return q.labelAr || q.labelEn; },
+      chip: function (q) { return q.required ? '' : 'اختياري'; },
+      newItem: function () { return { id: newId(), type: 'text', labelAr: '', labelEn: '', hintAr: '', hintEn: '', optionsAr: [], optionsEn: [], required: true }; },
+      addLabel: 'إضافة سؤال',
+      empty: 'مفيش أسئلة هنا.',
+      fields: function (p, repaint) {
+        var choices = h('div', { class: 'grid field full' }, [
+          fLines('الاختيارات بالعربي', p.concat('optionsAr'), { full: false, hint: 'كل سطر اختيار' }),
+          fLines('الاختيارات بالإنجليزي', p.concat('optionsEn'), { full: false, hint: 'بنفس الترتيب' })
+        ]);
+        function sync() { choices.hidden = ['select', 'multi'].indexOf(getAt(p.concat('type'))) < 0; }
+        sync();
+        return [
+          fText('السؤال بالعربي', p.concat('labelAr'), { full: true, onInput: repaint }),
+          fText('السؤال بالإنجليزي', p.concat('labelEn'), { full: true, onInput: repaint }),
+          fSelect('نوع الإجابة', p.concat('type'), QTYPES, { onInput: sync }),
+          fBool('إجباري', p.concat('required'), { onInput: repaint }),
+          choices,
+          fText('توضيح تحت السؤال بالعربي (اختياري)', p.concat('hintAr')),
+          fText('توضيح تحت السؤال بالإنجليزي (اختياري)', p.concat('hintEn'))
+        ];
+      }
+    });
+  }
+
+  /* ---------- careers: applications ---------- */
+  var STATUS = [['new', 'جديد'], ['review', 'تحت المراجعة'], ['interview', 'مقابلة'], ['accepted', 'مقبول'], ['rejected', 'مرفوض']];
+  var apps = { items: null, error: '', open: '', q: '', status: '', job: '' };
+  function statusName(s) { return (STATUS.filter(function (x) { return x[0] === s; })[0] || ['', s])[1]; }
+  function appsApi(body) {
+    return fetch('api/applications', {
+      method: body ? 'POST' : 'GET', cache: 'no-store',
+      headers: { Authorization: 'Bearer ' + settings.token, 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw { status: r.status, code: d.error }; return d; });
+    });
+  }
+  function appsError(e) {
+    if (e && e.code === 'not_configured') return 'استقبال الطلبات لسه متفعّلش. ضيف SUPABASE_URL و SUPABASE_SERVICE_KEY في Vercel واعمل Redeploy. الخطوات في ملف README.';
+    if (e && e.status === 401) return 'اعمل تسجيل خروج من الإعدادات وادخل بالباسورد تاني عشان تشوف الطلبات.';
+    if (e && e.status === 502) return 'مقدرتش أوصل لقاعدة البيانات. اتأكد إنك شغّلت ملف supabase/setup.sql وإن مشروع Supabase شغال.';
+    if (e && e.status === 404) return 'خدمة الطلبات مش موجودة. اتأكد إن فولدر api و lib اترفعوا.';
+    return 'مقدرتش أحمّل الطلبات. اتأكد من النت وجرب تاني.';
+  }
+  function loadApps() {
+    if (!settings.token) return Promise.resolve();
+    return appsApi().then(function (d) { apps.items = d.items; apps.error = ''; }, function (e) { apps.error = appsError(e); })
+      .then(function () { renderNav(); if (current === 'applications') renderSection(); });
+  }
+  function shownApps() {
+    var q = apps.q.trim().toLowerCase();
+    return (apps.items || []).filter(function (a) {
+      return (!apps.status || a.status === apps.status) && (!apps.job || a.job_name === apps.job) &&
+        (!q || [a.name, a.phone, a.email, a.city].join(' ').toLowerCase().indexOf(q) > -1);
+    });
+  }
+  function when(d) { return new Date(d).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'short', year: 'numeric' }); }
+  function money(n) { return Number(n).toLocaleString('en-US'); }
+  function waNumber(p) {
+    var d = String(p).replace(/\D/g, '').replace(/^00/, '');
+    return /^01\d{9}$/.test(d) ? '2' + d : d; // Egyptian mobile written without the country code
+  }
+
+  function renderApps() {
+    var refresh = h('button', { class: 'btn sm ghost', type: 'button', text: 'تحديث', onclick: function () { refresh.disabled = true; loadApps(); } });
+    if (apps.error) return [card('طلبات التوظيف', [h('div', { class: 'note bad', text: apps.error }), h('div', { style: 'margin-top:1rem' }, [refresh])])];
+    if (!apps.items) return [card('طلبات التوظيف', [h('p', { text: 'جاري تحميل الطلبات…' })])];
+
+    var list = h('div', { class: 'list' });
+    function draw() {
+      var a = shownApps(); list.innerHTML = '';
+      if (!a.length) list.appendChild(h('p', { style: 'color:#6b6b6b', text: apps.items.length ? 'مفيش طلبات بالفلتر ده.' : 'لسه مفيش طلبات. ابعت لينك صفحة التقديم وهتلاقي الطلبات هنا.' }));
+      a.forEach(function (x) { list.appendChild(appItem(x, draw)); });
+    }
+    function filter(key, all, options) {
+      var s = h('select', { 'aria-label': all }, [h('option', { value: '', text: all })].concat(options.map(function (o) { return h('option', { value: o[0], text: o[1] }); })));
+      s.value = apps[key]; s.addEventListener('change', function () { apps[key] = s.value; draw(); });
+      return s;
+    }
+    var jobs = apps.items.map(function (a) { return a.job_name; }).filter(function (n, i, l) { return l.indexOf(n) === i; });
+    var search = h('input', { type: 'text', placeholder: 'ابحث بالاسم أو الرقم أو الإيميل', 'aria-label': 'بحث' });
+    search.value = apps.q; search.addEventListener('input', function () { apps.q = search.value; draw(); });
+    draw();
+    return [card('الطلبات (' + apps.items.length + ')', [
+      h('div', { class: 'filters' }, [search, filter('job', 'كل الوظائف', jobs.map(function (j) { return [j, j]; })), filter('status', 'كل الحالات', STATUS), refresh,
+        h('button', { class: 'btn sm ghost', type: 'button', text: 'تنزيل Excel', onclick: exportApps })]),
+      list
+    ])];
+  }
+
+  function appItem(a, redraw) {
+    var isOpen = apps.open === a.id;
+    var badge = h('span', { class: 'st ' + a.status, text: statusName(a.status) });
+    var head = h('div', { class: 'item-head', role: 'button', tabindex: '0', 'aria-expanded': isOpen ? 'true' : 'false' }, [
+      h('div', { class: 'ttl' }, [h('span', { text: a.name }), h('small', { text: a.job_name + ' · ' + when(a.created_at) })]),
+      h('span', { class: 'pay', text: money(a.salary) }), badge
+    ]);
+    function toggle() { apps.open = isOpen ? '' : a.id; redraw(); }
+    head.addEventListener('click', toggle);
+    head.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+    var el = h('div', { class: 'item app' + (isOpen ? ' open' : '') }, [head]);
+    if (!isOpen) return el;
+
+    function openFile(i, download) {
+      var w = download ? null : window.open('', '_blank'); // opened now so the browser doesn't block it
+      if (w) w.opener = null;
+      appsApi({ action: 'file', id: a.id, index: i, download: download }).then(function (r) {
+        if (w) w.location = r.url; else location.href = r.url;
+      }, function (e) { if (w) w.close(); toast(appsError(e), true); });
+    }
+    function update(patch, done) {
+      return appsApi(Object.assign({ action: 'update', id: a.id }, patch)).then(function () { Object.assign(a, patch); done(); }, function (e) { toast('متحفظش: ' + appsError(e), true); throw e; });
+    }
+    function kv(k, v, href) {
+      return [h('dt', { text: k }), h('dd', {}, [href ? h('a', { href: href, dir: 'ltr', text: v }) : h('span', { dir: 'auto', text: v })])];
+    }
+    var atts = (a.files || []).map(function (f, i) {
+      return h('li', {}, [h('b', { text: f.kind === 'cv' ? 'CV' : 'شغل' }), h('span', { class: 'n', dir: 'auto', text: f.name }), h('small', { dir: 'ltr', text: f.size < 1048576 ? Math.max(1, Math.round(f.size / 1024)) + ' KB' : mb(f.size) }),
+        h('button', { class: 'btn sm ghost', type: 'button', text: 'فتح', onclick: function () { openFile(i, false); } }),
+        h('button', { class: 'btn sm ghost', type: 'button', text: 'تنزيل', onclick: function () { openFile(i, true); } })]);
+    }).concat((a.links || []).map(function (l) {
+      return h('li', {}, [h('b', { text: 'لينك' }), h('a', { class: 'n', dir: 'ltr', href: /^https?:/i.test(l) ? l : '#', target: '_blank', rel: 'noopener noreferrer', text: l })]);
+    }));
+
+    var st = h('select', { 'aria-label': 'حالة الطلب' }, STATUS.map(function (s) { return h('option', { value: s[0], text: s[1] }); }));
+    st.value = a.status;
+    st.addEventListener('change', function () {
+      update({ status: st.value }, function () { badge.className = 'st ' + a.status; badge.textContent = statusName(a.status); renderNav(); }).catch(function () { st.value = a.status; });
+    });
+    var notes = h('textarea', { dir: 'auto', 'aria-label': 'ملاحظاتك', placeholder: 'ملاحظاتك على المتقدم' }); notes.value = a.notes || '';
+    var saveNotes = h('button', { class: 'btn sm', type: 'button', text: 'حفظ الملاحظات', onclick: function () { update({ notes: notes.value }, function () { toast('اتحفظت الملاحظات.'); }).catch(function () {}); } });
+    var del = h('button', { class: 'btn sm danger', type: 'button', text: 'حذف الطلب وملفاته', onclick: function () {
+      if (!confirm('هتحذف طلب "' + a.name + '" وكل ملفاته نهائياً. متأكد؟')) return;
+      del.disabled = true;
+      appsApi({ action: 'delete', id: a.id }).then(function () {
+        apps.items = apps.items.filter(function (x) { return x.id !== a.id; }); renderNav(); renderSection(); toast('اتحذف الطلب.');
+      }, function (e) { del.disabled = false; toast('متحذفش: ' + appsError(e), true); });
+    } });
+
+    el.appendChild(h('div', { class: 'item-body' }, [h('div', { class: 'app-body' }, [
+      h('div', { class: 'app-main' }, [
+        h('dl', { class: 'kv' }, [].concat(
+          kv('الراتب المتوقع', money(a.salary) + ' ' + ((content && content.careers && content.careers.currencyAr) || '')),
+          kv('الواتساب', a.phone, 'tel:' + a.phone.replace(/[^\d+]/g, '')), kv('الإيميل', a.email, 'mailto:' + a.email), kv('المدينة', a.city),
+          kv('رقم الطلب', a.id.slice(0, 8).toUpperCase()))),
+        h('div', {}, [h('h3', { text: 'الـ CV والبورتفوليو' }), h('ul', { class: 'att' }, atts)]),
+        h('dl', { class: 'qa' }, (a.answers || []).map(function (q) { return h('div', {}, [h('dt', { text: q.q }), h('dd', { dir: 'auto', text: q.a })]); }))
+      ]),
+      h('div', { class: 'app-side' }, [
+        st,
+        h('a', { class: 'btn sm', style: 'text-align:center;text-decoration:none', target: '_blank', rel: 'noopener', text: 'كلمه على الواتساب', href: 'https://wa.me/' + waNumber(a.phone) }),
+        notes, saveNotes, del
+      ])
+    ])]));
+    return el;
+  }
+
+  function exportApps() {
+    var rows = shownApps(), qs = [];
+    rows.forEach(function (a) { (a.answers || []).forEach(function (x) { if (qs.indexOf(x.q) < 0) qs.push(x.q); }); });
+    function cell(v) {
+      v = String(v == null ? '' : v);
+      if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; // stop Excel from running applicant text as a formula
+      return '"' + v.replace(/"/g, '""') + '"';
+    }
+    var out = [['التاريخ', 'الاسم', 'الوظيفة', 'الحالة', 'الراتب المتوقع', 'الواتساب', 'الإيميل', 'المدينة', 'لينكات', 'ملاحظات'].concat(qs)].concat(rows.map(function (a) {
+      return [a.created_at.slice(0, 10), a.name, a.job_name, statusName(a.status), a.salary, a.phone, a.email, a.city, (a.links || []).join(' '), a.notes].concat(qs.map(function (q) {
+        var m = (a.answers || []).filter(function (x) { return x.q === q; })[0]; return m ? m.a : '';
+      }));
+    }));
+    var link = h('a', { href: URL.createObjectURL(new Blob(['\ufeff' + out.map(function (r) { return r.map(cell).join(','); }).join('\r\n')], { type: 'text/csv;charset=utf-8' })), download: 'latro-applications.csv' });
+    document.body.appendChild(link); link.click(); link.remove();
+  }
+
   function renderNav() {
     var nav = $('sections'); nav.innerHTML = '';
+    var newApps = (apps.items || []).filter(function (a) { return a.status === 'new'; }).length;
     SECTIONS.forEach(function (s) {
       if (s.sep) return nav.appendChild(h('div', { class: 'sep' }));
       nav.appendChild(h('button', { type: 'button', 'aria-current': s.id === current ? 'true' : 'false', onclick: function () {
         current = s.id; document.body.classList.remove('nav-open'); renderNav(); renderSection(); window.scrollTo(0, 0);
-      } }, [h('span', { class: 'ico', text: s.ico }), s.title]));
+      } }, [h('span', { class: 'ico', text: s.ico }), s.title, s.id === 'applications' && newApps ? h('span', { class: 'count', title: 'طلبات جديدة', text: String(newApps) }) : null]));
     });
   }
   function renderSection() {
@@ -732,6 +970,7 @@
     $('secTitle').textContent = s.title;
     var ed = $('editor'); ed.innerHTML = '';
     if (!content && current !== 'settings') return;
+    $('previewBtn').hidden = $('saveBtn').hidden = current === 'applications' && !isDirty();
     RENDER[current]().forEach(function (el) { ed.appendChild(el); });
   }
 
@@ -740,7 +979,7 @@
     if (!content) return;
     try {
       localStorage.setItem('latro_preview', JSON.stringify({ content: content, __blobs: localUrls }));
-      window.open('index.html?preview=1', '_blank');
+      window.open((current === 'careers' ? 'careers' : 'index') + '.html?preview=1', '_blank');
     } catch (e) { toast('مقدرتش أفتح المعاينة.', true); }
   });
 
@@ -849,6 +1088,7 @@
     settings = { owner: '', repo: '', branch: 'main', base: '', token: '' };
     storeSettings();
     content = null; savedJSON = ''; pending = {};
+    apps.items = null; apps.error = ''; apps.open = '';
     $('editor').innerHTML = '';
     showLogin();
   }
