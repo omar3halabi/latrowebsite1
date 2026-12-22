@@ -103,7 +103,11 @@
     if (cr) {
       setText('careersTitle', cr.sectionTitle); setText('careersText', cr.sectionText); setText('careersBtn', cr.button);
       $('careers').hidden = !cr.enabled;
-      if (/[?&]preview=1/.test(location.search)) $('careersBtn').href = 'careers.html?preview=1';
+      if (/[?&]preview=1/.test(location.search)) {
+        $('careersBtn').href = 'careers.html?preview=1';
+        $('navCta').href = 'careers.html?preview=1';
+        $('heroBtn1').href = 'careers.html?preview=1';
+      }
     }
 
     setText('footCompany', ft.company); setText('footCredit', ft.creditText); setAttr('footCredit', 'href', ft.creditUrl);
