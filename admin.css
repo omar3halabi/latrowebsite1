@@ -188,3 +188,18 @@ body.locked .side,body.locked .main{visibility:hidden}
   .app .item-head .ttl small{display:block}
 }
 .face{width:120px;height:120px;border-radius:14px;object-fit:cover;background:#eee}
+
+/* interview */
+.meet{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;border:2px solid var(--ink);border-radius:14px;padding:1.1rem;margin-top:1rem}
+.meet h3{font-size:1rem;margin:0}
+.meet-form,.meet-msg{display:grid;gap:.8rem;align-content:start;min-width:0}
+.meet-two{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.meet .field{display:grid;gap:.3rem;min-width:0}
+.meet .field span{font-weight:600;font-size:.9rem}
+.meet .field input,.meet textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;padding:.6rem .75rem;background:#fbfbfa}
+.meet textarea{resize:vertical;line-height:1.7}
+.meet small{color:var(--mute)}
+.pin{display:flex;gap:.6rem;align-items:flex-start;cursor:pointer;font-size:.92rem}
+.pin input{width:20px;height:20px;flex:none;accent-color:var(--ink);margin-top:.15rem}
+.meet-act{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+@media (max-width:860px){.meet{grid-template-columns:minmax(0,1fr)}}

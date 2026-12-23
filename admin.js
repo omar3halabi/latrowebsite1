@@ -829,7 +829,7 @@
   }
   function loadApps() {
     if (!settings.token) return Promise.resolve();
-    return appsApi().then(function (d) { apps.items = d.items; apps.error = ''; }, function (e) { apps.error = appsError(e); })
+    return appsApi().then(function (d) { apps.items = d.items; apps.place = d.place; apps.error = ''; }, function (e) { apps.error = appsError(e); })
       .then(function () { renderNav(); if (current === 'applications') renderSection(); });
   }
   function shownApps() {
@@ -873,11 +873,98 @@
     ])];
   }
 
+  /* interview details + ready message */
+  function dayText(d) {
+    var p = d.split('-').map(Number);
+    return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  function timeText(t) {
+    var p = t.split(':').map(Number), hr = p[0];
+    return (hr % 12 || 12) + ':' + ('0' + p[1]).slice(-2) + ' ' + (hr < 12 ? 'صباحاً' : hr < 16 ? 'ظهراً' : 'مساءً');
+  }
+  function subLine(a) {
+    var v = a.status === 'interview' && a.interview;
+    return a.job_name + ' · ' + (v ? 'مقابلة ' + dayText(v.date) + ' ' + timeText(v.time) : when(a.created_at));
+  }
+  function interviewMessage(a, v) {
+    var job = a.job_id === 'other' ? '' : ' ' + a.job_name.replace(/\s*\(.*?\)\s*/g, ' ').trim();
+    return [
+      'أهلاً ' + a.name.trim().split(/\s+/)[0] + ' 👋',
+      'شكراً لتقديمك على وظيفة' + job + ' في LATRO Media Agency. راجعنا طلبك وحابين نقابلك.',
+      '',
+      '📅 اليوم: ' + (v.date ? dayText(v.date) : '...'),
+      '⏰ الساعة: ' + (v.time ? timeText(v.time) : '...'),
+      v.address ? '📍 العنوان: ' + v.address : null,
+      v.link ? '🗺️ اللوكيشن: ' + v.link : null,
+      '👤 المقابلة مع: ' + (v.person || '...'),
+      '',
+      'من فضلك أكد حضورك بالرد على الرسالة دي. ولو الميعاد مش مناسب، ابعتلنا ونحدد ميعاد تاني.',
+      '',
+      'فريق LATRO'
+    ].filter(function (l) { return l !== null; }).join('\n');
+  }
+  function copyText(area) {
+    function old() { area.focus(); area.select(); if (!document.execCommand('copy')) throw new Error('copy'); }
+    return navigator.clipboard ? navigator.clipboard.writeText(area.value).catch(old) : Promise.resolve().then(old);
+  }
+  function interviewBox(a, update, saved) {
+    var pl = apps.place || {}, v = Object.assign({ date: '', time: '', address: pl.address || '', link: pl.link || '', person: pl.person || '', message: '' }, a._draft || a.interview);
+    var err = h('div', { class: 'note bad', role: 'alert' }); err.hidden = true;
+    var msg = h('textarea', { dir: 'auto', rows: '15', 'aria-label': 'رسالة المقابلة' });
+    msg.value = v.message || interviewMessage(a, v);
+    function keep() { a._draft = v; state.hidden = false; }
+    function input(label, key, attrs, hint) {
+      var i = h('input', attrs); i.value = v[key];
+      i.addEventListener('input', function () { v[key] = i.value.trim(); v.message = ''; msg.value = interviewMessage(a, v); keep(); });
+      return h('label', { class: 'field' }, [h('span', { text: label }), i, hint ? h('small', { text: hint }) : null]);
+    }
+    msg.addEventListener('input', function () { v.message = msg.value; keep(); });
+    var state = h('small', { class: 'unsaved', text: 'فيه تعديلات لسه متحفظتش.' }); state.hidden = !a._draft;
+    var pin = h('input', { type: 'checkbox' }); pin.checked = !apps.place;
+    var save = h('button', { class: 'btn sm', type: 'button', text: 'حفظ المقابلة', onclick: function () {
+      if (v.link && !/^https?:\/\//i.test(v.link)) v.link = 'https://' + v.link;
+      var m = !v.date ? 'حدد تاريخ المقابلة.' : !v.time ? 'حدد وقت المقابلة.' : !v.address && !v.link ? 'اكتب العنوان أو حط لينك اللوكيشن.' : /\s/.test(v.link) ? 'لينك اللوكيشن مش صحيح، انسخه لوحده من خرائط جوجل.' : !v.person ? 'اكتب المقابلة هتكون مع مين.' : '';
+      err.hidden = !m; err.textContent = m;
+      if (m) return;
+      if (!v.message) msg.value = interviewMessage(a, v);
+      var out = { date: v.date, time: v.time, address: v.address, link: v.link, person: v.person, message: msg.value }, fixed = pin.checked;
+      save.disabled = true;
+      update({ interview: out }, function () {
+        a._draft = null;
+        if (fixed) apps.place = { address: out.address, link: out.link, person: out.person };
+        toast('اتحفظت المقابلة.'); saved();
+      }, { pin: fixed }).catch(function () { save.disabled = false; });
+    } });
+    var copy = h('button', { class: 'btn sm', type: 'button', text: 'نسخ الرسالة', onclick: function () {
+      copyText(msg).then(function () { copy.textContent = 'اتنسخت'; setTimeout(function () { copy.textContent = 'نسخ الرسالة'; }, 1800); }, function () { toast('مقدرتش أنسخ. حدد الرسالة وانسخها يدوي.', true); });
+    } });
+    var wa = h('button', { class: 'btn sm ghost', type: 'button', text: 'افتحها في واتساب', onclick: function () {
+      window.open('https://wa.me/' + waNumber(a.phone) + '?text=' + encodeURIComponent(msg.value), '_blank', 'noopener');
+    } });
+    return h('div', { class: 'meet' }, [
+      h('div', { class: 'meet-form' }, [
+        h('h3', { text: 'تفاصيل المقابلة' }),
+        h('div', { class: 'meet-two' }, [input('التاريخ', 'date', { type: 'date' }), input('الوقت', 'time', { type: 'time' })]),
+        input('المقابلة مع مين', 'person', { type: 'text', maxlength: '120', placeholder: 'الاسم والوظيفة' }),
+        input('العنوان', 'address', { type: 'text', maxlength: '300', placeholder: 'الشارع، رقم العمارة، الدور' }),
+        input('لينك اللوكيشن', 'link', { type: 'url', dir: 'ltr', maxlength: '500', placeholder: 'https://maps.app.goo.gl/...' }),
+        h('label', { class: 'pin' }, [pin, h('span', { text: 'ثبّت العنوان واللوكيشن والشخص لكل المقابلات الجاية' })]),
+        err, h('div', { class: 'meet-act' }, [save, state])
+      ]),
+      h('div', { class: 'meet-msg' }, [
+        h('h3', { text: 'الرسالة' }), msg,
+        h('small', { text: 'تقدر تعدّل فيها. لو غيّرت الميعاد أو المكان بتتكتب من جديد.' }),
+        h('div', { class: 'meet-act' }, [copy, wa])
+      ])
+    ]);
+  }
+
   function appItem(a, redraw) {
     var isOpen = apps.open === a.id;
     var badge = h('span', { class: 'st ' + a.status, text: statusName(a.status) });
+    var sub = h('small', { text: subLine(a) });
     var head = h('div', { class: 'item-head', role: 'button', tabindex: '0', 'aria-expanded': isOpen ? 'true' : 'false' }, [
-      h('div', { class: 'ttl' }, [h('span', { text: a.name }), h('small', { text: a.job_name + ' · ' + when(a.created_at) })]),
+      h('div', { class: 'ttl' }, [h('span', { text: a.name }), sub]),
       h('span', { class: 'pay', text: money(a.salary) }), badge
     ]);
     function toggle() { apps.open = isOpen ? '' : a.id; redraw(); }
@@ -893,8 +980,10 @@
         if (w) w.location = r.url; else location.href = r.url;
       }, function (e) { if (w) w.close(); toast(appsError(e), true); });
     }
-    function update(patch, done) {
-      return appsApi(Object.assign({ action: 'update', id: a.id }, patch)).then(function () { Object.assign(a, patch); done(); }, function (e) { toast('متحفظش: ' + appsError(e), true); throw e; });
+    function update(patch, done, extra) { // one save at a time, so two quick changes never overwrite each other
+      var run = function () { return appsApi(Object.assign({ action: 'update', id: a.id }, patch, extra)); };
+      a._last = (a._last || Promise.resolve()).then(run, run);
+      return a._last.then(function () { Object.assign(a, patch); done(); }, function (e) { toast('متحفظش: ' + appsError(e), true); throw e; });
     }
     function kv(k, v, href) {
       return [h('dt', { text: k }), h('dd', {}, [href ? h('a', { href: href, dir: 'ltr', text: v }) : h('span', { dir: 'auto', text: v })])];
@@ -910,8 +999,18 @@
     var st = h('select', { 'aria-label': 'حالة الطلب' }, STATUS.map(function (s) { return h('option', { value: s[0], text: s[1] }); }));
     st.value = a.status;
     st.addEventListener('change', function () {
-      update({ status: st.value }, function () { badge.className = 'st ' + a.status; badge.textContent = statusName(a.status); renderNav(); }).catch(function () { st.value = a.status; });
+      update({ status: st.value }, function () { badge.className = 'st ' + a.status; badge.textContent = statusName(a.status); sub.textContent = subLine(a); renderNav(); }).catch(function () { st.value = a.status; showMeet(); });
+      showMeet(true);
     });
+    var meet = h('div');
+    function showMeet(jump) {
+      meet.innerHTML = '';
+      meet.hidden = st.value !== 'interview';
+      if (meet.hidden) return;
+      meet.appendChild(interviewBox(a, update, function () { sub.textContent = subLine(a); showMeet(); }));
+      if (jump) { meet.scrollIntoView({ block: 'nearest' }); if (!a.interview) meet.querySelector('input').focus({ preventScroll: true }); }
+    }
+    showMeet();
     var notes = h('textarea', { dir: 'auto', 'aria-label': 'ملاحظاتك', placeholder: 'ملاحظاتك على المتقدم' }); notes.value = a.notes || '';
     var saveNotes = h('button', { class: 'btn sm', type: 'button', text: 'حفظ الملاحظات', onclick: function () { update({ notes: notes.value }, function () { toast('اتحفظت الملاحظات.'); }).catch(function () {}); } });
     var del = h('button', { class: 'btn sm danger', type: 'button', text: 'حذف الطلب وملفاته', onclick: function () {
@@ -930,7 +1029,7 @@
       face.addEventListener('error', function () { a._face = ''; face.hidden = true; });
     }
 
-    el.appendChild(h('div', { class: 'item-body' }, [h('div', { class: 'app-body' }, [
+    el.appendChild(h('div', { class: 'item-body' }, [meet, h('div', { class: 'app-body' }, [
       h('div', { class: 'app-main' }, [
         face,
         h('dl', { class: 'kv' }, [].concat(
@@ -957,8 +1056,8 @@
       if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; // stop Excel from running applicant text as a formula
       return '"' + v.replace(/"/g, '""') + '"';
     }
-    var out = [['التاريخ', 'الاسم', 'الوظيفة', 'الحالة', 'الراتب المتوقع', 'الواتساب', 'الإيميل', 'المدينة', 'لينكات', 'ملاحظات'].concat(qs)].concat(rows.map(function (a) {
-      return [a.created_at.slice(0, 10), a.name, a.job_name, statusName(a.status), a.salary, a.phone, a.email, a.city, (a.links || []).join(' '), a.notes].concat(qs.map(function (q) {
+    var out = [['التاريخ', 'الاسم', 'الوظيفة', 'الحالة', 'الراتب المتوقع', 'الواتساب', 'الإيميل', 'المدينة', 'لينكات', 'ملاحظات', 'ميعاد المقابلة', 'المقابلة مع'].concat(qs)].concat(rows.map(function (a) {
+      return [a.created_at.slice(0, 10), a.name, a.job_name, statusName(a.status), a.salary, a.phone, a.email, a.city, (a.links || []).join(' '), a.notes, a.interview ? a.interview.date + ' ' + a.interview.time : '', a.interview ? a.interview.person : ''].concat(qs.map(function (q) {
         var m = (a.answers || []).filter(function (x) { return x.q === q; })[0]; return m ? m.a : '';
       }));
     }));
@@ -1099,7 +1198,7 @@
     settings = { owner: '', repo: '', branch: 'main', base: '', token: '' };
     storeSettings();
     content = null; savedJSON = ''; pending = {};
-    apps.items = null; apps.error = ''; apps.open = '';
+    apps.items = null; apps.place = null; apps.error = ''; apps.open = '';
     $('editor').innerHTML = '';
     showLogin();
   }
