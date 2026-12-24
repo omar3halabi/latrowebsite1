@@ -203,3 +203,6 @@ body.locked .side,body.locked .main{visibility:hidden}
 .pin input{width:20px;height:20px;flex:none;accent-color:var(--ink);margin-top:.15rem}
 .meet-act{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
 @media (max-width:860px){.meet{grid-template-columns:minmax(0,1fr)}}
+.meet.one{grid-template-columns:minmax(0,1fr)}
+.ack{display:grid;gap:.3rem}
+.ack small{color:var(--mute)}

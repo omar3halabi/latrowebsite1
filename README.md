@@ -34,6 +34,7 @@
 | الملف | وظيفته |
 |---|---|
 | `careers.html`, `careers.css`, `careers.js` | صفحة التقديم (عربي وإنجليزي) |
+| `track.html`, `track.js`, `api/track.js` | صفحة متابعة حالة الطلب، لينكها بيتبعت في رسالة تأكيد الاستلام |
 | `careers-default.json` | الوظائف والأسئلة الجاهزة، لحد أول حفظ من اللوحة |
 | `api/apply.js`, `api/applications.js`, `lib/careers.js` | استقبال الطلبات وعرضها في اللوحة |
 | `package.json` | مكتبة التخزين `@vercel/blob` |

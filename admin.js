@@ -873,6 +873,40 @@
     ])];
   }
 
+  /* receipt message, sent by hand from WhatsApp */
+  function receiptMessage(a) {
+    var job = a.job_id === 'other' ? '' : ' على وظيفة ' + a.job_name.replace(/\s*\(.*?\)\s*/g, ' ').trim();
+    return [
+      'أهلاً ' + a.name.trim().split(/\s+/)[0] + ' 👋',
+      'تم استلام طلبك' + job + ' في LATRO Media Agency.',
+      '',
+      '🔖 رقم الطلب: ' + a.id.slice(0, 8).toUpperCase(),
+      '📌 الحالة: ' + statusName(a.status === 'new' ? 'review' : a.status),
+      '',
+      'تقدر تتابع حالة طلبك في أي وقت من اللينك ده، وهو خاص بيك:',
+      new URL('track.html', location.href).href.split(/[?#]/)[0] + '#' + a.id,
+      '',
+      'هنراجع طلبك ونتواصل معاك لو مناسب.',
+      '',
+      'فريق LATRO'
+    ].join('\n');
+  }
+  function receiptBox(a, update, saved) {
+    var LABEL = 'تأكيد استلام الطلب عبر واتساب', first = a.status === 'new';
+    var msg = h('textarea', { dir: 'auto', rows: '13', 'aria-label': 'رسالة تأكيد الاستلام' }); msg.value = receiptMessage(a);
+    var send = h('button', { class: 'btn sm' + (first ? '' : ' ghost'), type: 'button', text: a.confirmed_at ? 'ابعت تأكيد الاستلام تاني' : LABEL, onclick: function () {
+      window.open('https://wa.me/' + waNumber(a.phone) + '?text=' + encodeURIComponent(msg.value), '_blank', 'noopener');
+      send.disabled = true;
+      update(a.status === 'new' ? { status: 'review' } : {}, function () { a.confirmed_at = new Date().toISOString(); saved(); }, { confirm: true })
+        .catch(function () { send.disabled = false; });
+    } });
+    if (!first) return h('div', { class: 'ack' }, [send, a.confirmed_at ? h('small', { text: 'اتفتحت رسالة التأكيد يوم ' + when(a.confirmed_at) }) : null]);
+    return h('div', { class: 'meet one' }, [h('div', { class: 'meet-msg' }, [
+      h('h3', { text: 'رسالة تأكيد الاستلام' }), msg,
+      h('div', { class: 'meet-act' }, [send, h('small', { text: 'هيفتح واتساب والرسالة مكتوبة، والطلب هيتنقل لـ"تحت المراجعة".' })])
+    ])]);
+  }
+
   /* interview details + ready message */
   function dayText(d) {
     var p = d.split('-').map(Number);
@@ -999,9 +1033,19 @@
     var st = h('select', { 'aria-label': 'حالة الطلب' }, STATUS.map(function (s) { return h('option', { value: s[0], text: s[1] }); }));
     st.value = a.status;
     st.addEventListener('change', function () {
-      update({ status: st.value }, function () { badge.className = 'st ' + a.status; badge.textContent = statusName(a.status); sub.textContent = subLine(a); renderNav(); }).catch(function () { st.value = a.status; showMeet(); });
+      update({ status: st.value }, function () { badge.className = 'st ' + a.status; badge.textContent = statusName(a.status); sub.textContent = subLine(a); renderNav(); showAck(); }).catch(function () { st.value = a.status; showMeet(); });
       showMeet(true);
     });
+    var ack = h('div'), ackSide = h('div');
+    function showAck() {
+      ack.innerHTML = ''; ackSide.innerHTML = '';
+      ackSide.hidden = a.status === 'new' || a.status === 'rejected';
+      if (a.status === 'rejected') return;
+      (a.status === 'new' ? ack : ackSide).appendChild(receiptBox(a, update, function () {
+        st.value = a.status; badge.className = 'st ' + a.status; badge.textContent = statusName(a.status); sub.textContent = subLine(a); renderNav(); showAck();
+      }));
+    }
+    showAck();
     var meet = h('div');
     function showMeet(jump) {
       meet.innerHTML = '';
@@ -1029,7 +1073,7 @@
       face.addEventListener('error', function () { a._face = ''; face.hidden = true; });
     }
 
-    el.appendChild(h('div', { class: 'item-body' }, [meet, h('div', { class: 'app-body' }, [
+    el.appendChild(h('div', { class: 'item-body' }, [ack, meet, h('div', { class: 'app-body' }, [
       h('div', { class: 'app-main' }, [
         face,
         h('dl', { class: 'kv' }, [].concat(
@@ -1040,7 +1084,7 @@
         h('dl', { class: 'qa' }, (a.answers || []).map(function (q) { return h('div', {}, [h('dt', { text: q.q }), h('dd', { dir: 'auto', text: q.a })]); }))
       ]),
       h('div', { class: 'app-side' }, [
-        st,
+        st, ackSide,
         h('a', { class: 'btn sm', style: 'text-align:center;text-decoration:none', target: '_blank', rel: 'noopener', text: 'كلمه على الواتساب', href: 'https://wa.me/' + waNumber(a.phone) }),
         notes, saveNotes, del
       ])

@@ -114,3 +114,12 @@ html[dir=rtl] .ltr::placeholder{text-align:left}
 .nav .btn{flex:1;justify-content:center;padding-inline:1rem}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* track.html: application status */
+.facts{margin:0 0 1.6rem;display:grid;gap:.9rem}
+.facts div{display:grid;grid-template-columns:9.5rem 1fr;gap:1rem}
+.facts dt{color:var(--mute)}
+.facts dd{margin:0;font-weight:600;overflow-wrap:anywhere;text-align:start}
+.invite{border:2px solid var(--ink);border-radius:var(--r);padding:1.4rem;margin-bottom:2rem}
+.invite .facts:last-child{margin-bottom:0}
+@media(max-width:560px){.facts div{grid-template-columns:1fr;gap:.1rem}}
