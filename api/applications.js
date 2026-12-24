@@ -48,6 +48,10 @@ module.exports = async function handler(req, res) {
         if (STATUS.indexOf(b.status) < 0) return res.status(400).json({ error: 'bad_status' });
         app.status = b.status;
       }
+      if (b.confirm) { // receipt message opened in WhatsApp: a new application moves to review
+        if (app.status === 'new') app.status = 'review';
+        app.confirmed_at = new Date().toISOString();
+      }
       if (b.notes !== undefined) app.notes = String(b.notes).slice(0, 5000);
       if (b.interview !== undefined) {
         const v = interview(b.interview || {});
@@ -72,7 +76,7 @@ module.exports = async function handler(req, res) {
     }
     if (b.action === 'delete') {
       if (files.length) await C.blob().del(files.map(function (f) { return f.path; }));
-      await C.blob().del(paths);
+      await C.blob().del(paths.concat('track/' + b.id + '.json'));
       return res.status(200).json({ ok: true });
     }
     return res.status(400).json({ error: 'bad_request' });
