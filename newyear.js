@@ -140,7 +140,7 @@
       var pref = null;
       try { pref = localStorage.getItem(KEY); } catch (e) {}
       var audio = new Audio();
-      audio.src = src; audio.loop = true; audio.volume = 0.35; audio.preload = 'none';
+      audio.src = src + '?v=2'; audio.loop = true; audio.volume = 0.35; audio.preload = 'auto';
       var playing = false, wantPlay = pref !== 'off', wasPlaying = false;
 
       var btn = document.createElement('button');
@@ -167,16 +167,20 @@
         else { wantPlay = true; save('on'); play(); muteReel(); }
       });
 
-      // browsers only allow sound after the visitor interacts: start on the first tap/click/key
-      function firstGesture(e) {
-        if (btn.contains(e.target)) return cleanup();
-        cleanup();
-        if (wantPlay && !playing) play();
+      // The music is on by default and tries to start as soon as the page opens.
+      // Browsers block sound until the visitor interacts, so it also retries on every
+      // chance (tap, click, key, scroll) until it is playing.
+      var EVENTS = ['pointerdown', 'pointerup', 'click', 'keydown', 'touchstart', 'touchend', 'scroll', 'wheel'];
+      function retry(e) {
+        if (playing || !wantPlay) return cleanup();
+        if (e && e.target && btn.contains(e.target)) return;
+        play();
       }
       function cleanup() {
-        ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { document.removeEventListener(ev, firstGesture, true); });
+        EVENTS.forEach(function (ev) { window.removeEventListener(ev, retry, true); });
       }
-      ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, firstGesture, true); });
+      EVENTS.forEach(function (ev) { window.addEventListener(ev, retry, { capture: true, passive: true }); });
+      audio.addEventListener('playing', function () { playing = true; paint(); cleanup(); });
 
       // the intro video's own sound wins: turning it on pauses the music
       var reel = document.getElementById('reel');
