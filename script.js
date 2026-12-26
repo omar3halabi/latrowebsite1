@@ -125,11 +125,15 @@
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
   }
 
+  var LOADED = null;
   loadContent().then(function (c) {
+    LOADED = c;
     try { render(c); } catch (e) { console.error('Render failed', e); }
   }).catch(function (e) {
     console.warn('content.json not loaded, showing built-in text', e);
-  }).then(start);
+  }).then(start).then(function () {
+    try { if (window.LatroNewYear && LOADED) window.LatroNewYear(LOADED.newYear); } catch (e) { console.error('New Year theme failed', e); }
+  });
 
   /* ---------- Page behaviour (same as before) ---------- */
   function start() {

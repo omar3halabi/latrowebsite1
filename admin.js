@@ -453,6 +453,12 @@
   var RENDER = {
     hero: function () {
       return [
+        card('ثيم راس السنة', [grid([
+          fBool('شغّل ثيم راس السنة على الموقع', ['newYear', 'enabled'], { full: true, hint: 'اقفله بعد الأعياد والموقع يرجع زي ما كان' }),
+          fText('الكلمة اللي فوق العنوان', ['newYear', 'greeting'], { placeholder: 'Happy New Year', hint: 'سيبها فاضية لو مش عايز كلمة' }),
+          fBool('تلج نازل', ['newYear', 'snow']),
+          fBool('ألعاب نارية', ['newYear', 'fireworks'])
+        ])], 'تلج متحرك على الموقع كله، وألعاب نارية في الواجهة، وكلمة بخط مكتوب فوق العنوان.'),
         card('النصوص', [grid([
           fText('العنوان الكبير', ['hero', 'title'], { full: true, hint: 'الكلمات بتظهر واحدة ورا التانية بأنيميشن' }),
           fText('الوصف تحت العنوان', ['hero', 'text'], { area: true, full: true }),

@@ -801,5 +801,11 @@
         "required": false
       }
     ]
+  },
+  "newYear": {
+    "enabled": true,
+    "greeting": "Happy New Year",
+    "snow": true,
+    "fireworks": true
   }
 }
