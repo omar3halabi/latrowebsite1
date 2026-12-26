@@ -18,18 +18,18 @@
     snowbank();
     if (cfg.snow !== false) snow(reduce);
     if (cfg.fireworks !== false && !reduce) fireworks();
+    if (cfg.music !== false) music(cfg.musicFile || 'audio/newyear.m4a');
 
     /* ---------- styles ---------- */
     function injectStyles() {
-      var f = document.createElement('link');
-      f.rel = 'stylesheet';
-      f.href = 'https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap';
-      document.head.appendChild(f);
       var s = document.createElement('style');
       s.textContent =
-        '.ny-greet{font-family:"Great Vibes",cursive;font-weight:400;font-size:clamp(2.2rem,5vw,3.6rem);line-height:1;margin:0 0 .6rem;' +
+        '@font-face{font-family:"LatroScript";src:url("fonts/great-vibes.woff2") format("woff2");font-display:swap}' +
+        '.ny-greet{display:inline-block;font-family:"LatroScript","Great Vibes",cursive;font-weight:400;font-size:clamp(2.6rem,6vw,4.4rem);' +
+        'line-height:1.3;word-spacing:.14em;letter-spacing:.01em;padding:0 .15em 0 .05em;margin:0 0 .2rem -.05em;white-space:nowrap;' +
         'background:linear-gradient(100deg,#f6d27a 0%,#fff6d8 25%,#e8b44a 50%,#fff6d8 75%,#f6d27a 100%);background-size:200% 100%;' +
-        '-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(246,210,122,.35));' +
+        '-webkit-background-clip:text;background-clip:text;color:transparent;' +
+        'filter:drop-shadow(0 2px 6px rgba(0,0,0,.85)) drop-shadow(0 0 20px rgba(246,210,122,.35));' +
         'animation:nyIn 1.2s cubic-bezier(.2,.7,.2,1) both,nyShine 6s linear 1.2s infinite}' +
         '@keyframes nyIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}' +
         '@keyframes nyShine{to{background-position:-200% 0}}' +
@@ -38,7 +38,17 @@
         '.ny-bank{position:absolute;left:0;right:0;bottom:-1px;height:70px;z-index:1;pointer-events:none;color:#fff}' +
         '.ny-bank svg{display:block;width:100%;height:100%}' +
         '@media(max-width:700px){.ny-bank{height:40px}}' +
-        '@media(prefers-reduced-motion:reduce){.ny-greet{animation:none}}';
+        '.ny-music{position:fixed;left:18px;bottom:18px;z-index:60;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.25);' +
+        'background:rgba(15,15,20,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f6d27a;display:grid;place-items:center;cursor:pointer;' +
+        'box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform .2s,background .2s;padding:0}' +
+        '.ny-music:hover{transform:scale(1.07)}.ny-music svg{width:22px;height:22px}' +
+        '.ny-music .bars{display:flex;gap:3px;align-items:flex-end;height:18px}.ny-music .bars i{width:3px;background:currentColor;border-radius:2px;height:6px;animation:nyBar 1s ease-in-out infinite}' +
+        '.ny-music .bars i:nth-child(2){animation-delay:.2s}.ny-music .bars i:nth-child(3){animation-delay:.4s}.ny-music .bars i:nth-child(4){animation-delay:.1s}' +
+        '@keyframes nyBar{0%,100%{height:5px}50%{height:18px}}' +
+        '.ny-music .tip{position:absolute;left:58px;white-space:nowrap;background:rgba(15,15,20,.85);color:#fff;font:500 13px/1 "DM Sans",sans-serif;padding:8px 12px;border-radius:99px;opacity:0;transform:translateX(-6px);transition:.3s;pointer-events:none}' +
+        '.ny-music.hint .tip{opacity:1;transform:none}' +
+        '@media(max-width:700px){.ny-music{left:12px;bottom:12px;width:44px;height:44px}}' +
+        '@media(prefers-reduced-motion:reduce){.ny-greet{animation:none}.ny-music .bars i{animation:none;height:12px}}';
       document.head.appendChild(s);
     }
 
@@ -122,6 +132,67 @@
         if (running) { last = 0; requestAnimationFrame(draw); }
       });
       requestAnimationFrame(draw);
+    }
+
+    /* ---------- background music with an on/off button ---------- */
+    function music(src) {
+      var KEY = 'latro_ny_music';
+      var pref = null;
+      try { pref = localStorage.getItem(KEY); } catch (e) {}
+      var audio = new Audio();
+      audio.src = src; audio.loop = true; audio.volume = 0.35; audio.preload = 'none';
+      var playing = false, wantPlay = pref !== 'off', wasPlaying = false;
+
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'ny-music';
+      document.body.appendChild(btn);
+      var ON = '<span class="bars"><i></i><i></i><i></i><i></i></span>';
+      var OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="2" y1="2" x2="22" y2="22" stroke="#fff" stroke-opacity=".7"/></svg>';
+      function paint() {
+        btn.innerHTML = (playing ? ON : OFF) + '<span class="tip">' + (playing ? 'Music on' : 'Tap for music') + '</span>';
+        btn.setAttribute('aria-label', playing ? 'Turn music off' : 'Turn music on');
+        btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+      }
+      function play() {
+        var p = audio.play();
+        if (p && p.then) p.then(function () { playing = true; paint(); }, function () { playing = false; paint(); });
+        else { playing = true; paint(); }
+      }
+      function stop() { audio.pause(); playing = false; paint(); }
+      function save(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (playing) { stop(); wantPlay = false; save('off'); }
+        else { wantPlay = true; save('on'); play(); muteReel(); }
+      });
+
+      // browsers only allow sound after the visitor interacts: start on the first tap/click/key
+      function firstGesture(e) {
+        if (btn.contains(e.target)) return cleanup();
+        cleanup();
+        if (wantPlay && !playing) play();
+      }
+      function cleanup() {
+        ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { document.removeEventListener(ev, firstGesture, true); });
+      }
+      ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, firstGesture, true); });
+
+      // the intro video's own sound wins: turning it on pauses the music
+      var reel = document.getElementById('reel');
+      function muteReel() { if (reel && !reel.muted) { reel.muted = true; var snd = document.getElementById('snd'); if (snd) snd.innerHTML = '&#128263;'; } }
+      if (reel) reel.addEventListener('volumechange', function () { if (!reel.muted && playing) stop(); });
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) { wasPlaying = playing; if (playing) { audio.pause(); playing = false; paint(); } }
+        else if (wasPlaying) play();
+      });
+
+      paint();
+      if (wantPlay) play(); // works right away when the browser already allows sound
+      if (!playing && wantPlay) {
+        setTimeout(function () { if (!playing) { btn.classList.add('hint'); setTimeout(function () { btn.classList.remove('hint'); }, 4000); } }, 2500);
+      }
     }
 
     /* ---------- fireworks behind the hero text ---------- */

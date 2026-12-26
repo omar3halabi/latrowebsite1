@@ -806,6 +806,7 @@
     "enabled": true,
     "greeting": "Happy New Year",
     "snow": true,
-    "fireworks": true
+    "fireworks": true,
+    "music": true
   }
 }
