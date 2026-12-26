@@ -153,12 +153,16 @@
         btn.setAttribute('aria-label', playing ? 'Turn music off' : 'Turn music on');
         btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
       }
+      // the button always follows the audio's real state, never the result of a single attempt
+      function sync() { playing = !audio.paused && !audio.ended; paint(); }
       function play() {
+        if (playing) return;
         var p = audio.play();
-        if (p && p.then) p.then(function () { playing = true; paint(); }, function () { playing = false; paint(); });
-        else { playing = true; paint(); }
+        if (p && p.catch) p.catch(function () { sync(); });
       }
-      function stop() { audio.pause(); playing = false; paint(); }
+      function stop() { audio.pause(); sync(); }
+      audio.addEventListener('playing', sync);
+      audio.addEventListener('pause', sync);
       function save(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
 
       btn.addEventListener('click', function (e) {
@@ -180,15 +184,15 @@
         EVENTS.forEach(function (ev) { window.removeEventListener(ev, retry, true); });
       }
       EVENTS.forEach(function (ev) { window.addEventListener(ev, retry, { capture: true, passive: true }); });
-      audio.addEventListener('playing', function () { playing = true; paint(); cleanup(); });
+      audio.addEventListener('playing', cleanup);
 
       // the intro video's own sound wins: turning it on pauses the music
       var reel = document.getElementById('reel');
       function muteReel() { if (reel && !reel.muted) { reel.muted = true; var snd = document.getElementById('snd'); if (snd) snd.innerHTML = '&#128263;'; } }
-      if (reel) reel.addEventListener('volumechange', function () { if (!reel.muted && playing) stop(); });
+      if (reel) reel.addEventListener('volumechange', function () { if (!reel.muted && !audio.paused) stop(); });
 
       document.addEventListener('visibilitychange', function () {
-        if (document.hidden) { wasPlaying = playing; if (playing) { audio.pause(); playing = false; paint(); } }
+        if (document.hidden) { wasPlaying = !audio.paused; if (wasPlaying) audio.pause(); }
         else if (wasPlaying) play();
       });
 
