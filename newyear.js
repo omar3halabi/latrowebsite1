@@ -136,9 +136,11 @@
 
     /* ---------- background music with an on/off button ---------- */
     function music(src) {
+      // "off" lasts only for this visit (sessionStorage): every new visit starts with the music on
       var KEY = 'latro_ny_music';
       var pref = null;
-      try { pref = localStorage.getItem(KEY); } catch (e) {}
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      try { pref = sessionStorage.getItem(KEY); } catch (e) {}
       var audio = new Audio();
       audio.src = src + '?v=2'; audio.loop = true; audio.volume = 0.35; audio.preload = 'auto';
       var playing = false, wantPlay = pref !== 'off', wasPlaying = false;
@@ -163,7 +165,7 @@
       function stop() { audio.pause(); sync(); }
       audio.addEventListener('playing', sync);
       audio.addEventListener('pause', sync);
-      function save(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+      function save(v) { try { sessionStorage.setItem(KEY, v); } catch (e) {} }
 
       btn.addEventListener('click', function (e) {
         e.stopPropagation();
