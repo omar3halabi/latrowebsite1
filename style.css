@@ -210,3 +210,9 @@ h2{font-size:clamp(2rem,4.5vw,3.4rem);font-weight:800;max-width:16ch;margin-bott
 .join .lead{margin:0;color:var(--mute);max-width:46ch}
 .btn-dark{background:var(--ink);border-color:var(--ink);color:#fff;font-size:1.1rem;padding:1rem 2.2rem}
 .btn-dark:hover{background:#333}
+
+/* Santa logo in the header (transparent, wide) */
+.nav .logo img#navLogo{width:auto;height:68px;border-radius:0;background:none;object-fit:contain;filter:drop-shadow(0 2px 8px #0009)}
+.nav .logo .brand{display:none}
+.nav .logo:hover img#navLogo{transform:scale(1.05)}
+@media(max-width:600px){.nav .logo img#navLogo{height:54px}}
