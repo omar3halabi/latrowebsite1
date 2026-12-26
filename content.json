@@ -177,7 +177,7 @@
     {
       "name": "Mostafa .A. Marzoq",
       "role": "Photographer",
-      "photo": "img/mostafa.webp",
+      "photo": "img/uploads/my4gqxw6-img-9818.jpg",
       "link": "",
       "featured": false
     },
@@ -800,7 +800,8 @@
         "optionsEn": [],
         "required": false
       }
-    ]
+    ],
+    "photoRequired": true
   },
   "newYear": {
     "enabled": true,
