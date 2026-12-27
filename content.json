@@ -816,6 +816,7 @@
     "sky": true,
     "stars": true,
     "logo": true,
-    "music": true
+    "music": true,
+    "site": true
   }
 }
