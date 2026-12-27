@@ -804,13 +804,13 @@
     "photoRequired": true
   },
   "newYear": {
-    "enabled": true,
+    "enabled": false,
     "greeting": "Happy New Year",
     "snow": true,
     "fireworks": true,
     "music": true
   },
-  "theme": "newyear",
+  "theme": "ramadan",
   "ramadan": {
     "greeting": "رمضان كريم",
     "sky": true,
