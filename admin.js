@@ -148,7 +148,7 @@
       savedJSON = JSON.stringify(content);
       pending = {};
       changed(true);
-      renderNav(); renderSection();
+      renderNav(); renderSection(); paintThemeBtn();
     }).catch(function (e) {
       console.error(e);
       if (!connected() && settings.viaLogin) return;
@@ -434,6 +434,7 @@
 
   /* ---------- sections ---------- */
   var SECTIONS = [
+    { id: 'theme', ico: '🎨', title: 'الثيم' },
     { id: 'hero', ico: '★', title: 'الواجهة الرئيسية' },
     { id: 'about', ico: 'ⓘ', title: 'من نحن' },
     { id: 'services', ico: '◆', title: 'الخدمات' },
@@ -451,15 +452,52 @@
   ];
 
   var RENDER = {
-    hero: function () {
+    theme: function () {
+      var THEMES = [
+        { id: 'none', ico: '◐', name: 'بدون ثيم', bg: 'linear-gradient(160deg,#2a2a2a,#0a0a0a)', desc: 'الموقع بشكله العادي' },
+        { id: 'newyear', ico: '🎄', name: 'راس السنة', bg: 'linear-gradient(160deg,#16294f,#060c22)', desc: 'تلج وألعاب نارية وموسيقى و Happy New Year' },
+        { id: 'ramadan', ico: '🌙', name: 'رمضان', bg: 'linear-gradient(160deg,#1b2d63,#0a1230)', desc: 'خلفية حقيقية نهار/مغرب/ليل بحسب الساعة، وهلال ونجوم و رمضان كريم' }
+      ];
+      var picker = h('div', { class: 'theme-pick' });
+      function paintPick() {
+        picker.innerHTML = '';
+        var cur = currentTheme();
+        THEMES.forEach(function (t) {
+          picker.appendChild(h('button', { type: 'button', class: 'theme-opt' + (cur === t.id ? ' on' : ''), onclick: function () {
+            setAt(['theme'], t.id);
+            if (!content.newYear) content.newYear = {};
+            content.newYear.enabled = t.id === 'newyear';
+            changed(); paintPick(); paintThemeBtn();
+            toast('اخترت ثيم "' + t.name + '" — دوس "حفظ ونشر" عشان ينزل على الموقع.');
+          } }, [
+            h('span', { class: 'theme-sw', style: 'background:' + t.bg, text: t.ico }),
+            h('b', { text: t.name }),
+            h('small', { text: t.desc }),
+            cur === t.id ? h('span', { class: 'theme-tick', text: '✓ شغّال' }) : null
+          ]));
+        });
+      }
+      paintPick();
       return [
-        card('ثيم راس السنة', [grid([
-          fBool('شغّل ثيم راس السنة على الموقع', ['newYear', 'enabled'], { full: true, hint: 'اقفله بعد الأعياد والموقع يرجع زي ما كان' }),
+        card('اختار ثيم الموقع', [picker], 'ثيم واحد بس بيشتغل في نفس الوقت. اختار، وبعدين "معاينة" تشوفه، و"حفظ ونشر" ينزّله على الموقع.'),
+        card('إعدادات ثيم راس السنة', [grid([
           fText('الكلمة اللي فوق العنوان', ['newYear', 'greeting'], { placeholder: 'Happy New Year', hint: 'سيبها فاضية لو مش عايز كلمة' }),
           fBool('تلج نازل', ['newYear', 'snow']),
           fBool('ألعاب نارية', ['newYear', 'fireworks']),
           fBool('موسيقى راس السنة', ['newYear', 'music'], { hint: 'بتشتغل أول ما الزائر يدوس في أي حتة، ومعاها زرار يقفلها' })
-        ])], 'تلج متحرك على الموقع كله، وألعاب نارية في الواجهة، وكلمة بخط مكتوب فوق العنوان.'),
+        ])]),
+        card('إعدادات ثيم رمضان', [grid([
+          fText('الكلمة اللي فوق العنوان', ['ramadan', 'greeting'], { placeholder: 'رمضان كريم', hint: 'بخط عربي مزخرف' }),
+          fBool('خلفية الواجهة بتتغير مع الوقت (نهار / مغرب / ليل)', ['ramadan', 'sky'], { full: true }),
+          fBool('نجوم بتلمع بالليل', ['ramadan', 'stars']),
+          fBool('لوجو LATRO الأصلي في الهيدر (بدل لوجو بابا نويل)', ['ramadan', 'logo']),
+          fBool('موسيقى رمضان', ['ramadan', 'music'], { hint: 'بتشتغل أول ما الزائر يدوس في أي حتة، ومعاها زرار يقفلها' })
+        ])])
+      ];
+    },
+
+    hero: function () {
+      return [
         card('النصوص', [grid([
           fText('العنوان الكبير', ['hero', 'title'], { full: true, hint: 'الكلمات بتظهر واحدة ورا التانية بأنيميشن' }),
           fText('الوصف تحت العنوان', ['hero', 'text'], { area: true, full: true }),
@@ -1115,6 +1153,20 @@
     var link = h('a', { href: URL.createObjectURL(new Blob(['\ufeff' + out.map(function (r) { return r.map(cell).join(','); }).join('\r\n')], { type: 'text/csv;charset=utf-8' })), download: 'latro-applications.csv' });
     document.body.appendChild(link); link.click(); link.remove();
   }
+
+  function currentTheme() {
+    if (!content) return 'none';
+    if (content.theme) return content.theme;
+    return content.newYear && content.newYear.enabled ? 'newyear' : 'none';
+  }
+  function paintThemeBtn() {
+    var b = $('themeBtn'); if (!b) return;
+    var t = currentTheme();
+    b.textContent = '🎨 ' + (t === 'ramadan' ? 'رمضان' : t === 'newyear' ? 'راس السنة' : 'الثيم');
+  }
+  $('themeBtn').addEventListener('click', function () {
+    current = 'theme'; document.body.classList.remove('nav-open'); renderNav(); renderSection(); window.scrollTo(0, 0);
+  });
 
   function renderNav() {
     var nav = $('sections'); nav.innerHTML = '';

@@ -4,6 +4,98 @@
 (function () {
   'use strict';
 
+  /* ---------- shared background-music player (New Year + Ramadan) ---------- */
+  function musicStyles() {
+    if (document.getElementById('latro-music-css')) return;
+    var s = document.createElement('style');
+    s.id = 'latro-music-css';
+    s.textContent =
+      '.ny-music{position:fixed;left:18px;bottom:18px;z-index:60;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.25);' +
+      'background:rgba(15,15,20,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f6d27a;display:grid;place-items:center;cursor:pointer;' +
+      'box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform .2s,background .2s;padding:0}' +
+      '.ny-music:hover{transform:scale(1.07)}.ny-music svg{width:22px;height:22px}' +
+      '.ny-music .bars{display:flex;gap:3px;align-items:flex-end;height:18px}.ny-music .bars i{width:3px;background:currentColor;border-radius:2px;height:6px;animation:nyBar 1s ease-in-out infinite}' +
+      '.ny-music .bars i:nth-child(2){animation-delay:.2s}.ny-music .bars i:nth-child(3){animation-delay:.4s}.ny-music .bars i:nth-child(4){animation-delay:.1s}' +
+      '@keyframes nyBar{0%,100%{height:5px}50%{height:18px}}' +
+      '.ny-music .tip{position:absolute;left:58px;white-space:nowrap;background:rgba(15,15,20,.85);color:#fff;font:500 13px/1 "DM Sans",sans-serif;padding:8px 12px;border-radius:99px;opacity:0;transform:translateX(-6px);transition:.3s;pointer-events:none}' +
+      '.ny-music.hint .tip{opacity:1;transform:none}' +
+      '@media(max-width:700px){.ny-music{left:12px;bottom:12px;width:44px;height:44px}}';
+    document.head.appendChild(s);
+  }
+    /* ---------- background music with an on/off button ---------- */
+  function music(src, key) {
+    // "off" lasts only for this visit (sessionStorage): every new visit starts with the music on
+    var KEY = key || 'latro_ny_music';
+    musicStyles();
+    var pref = null;
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    try { pref = sessionStorage.getItem(KEY); } catch (e) {}
+    var audio = new Audio();
+    audio.src = src + '?v=2'; audio.loop = true; audio.volume = 0.35; audio.preload = 'auto';
+    var playing = false, wantPlay = pref !== 'off', wasPlaying = false;
+
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'ny-music';
+    document.body.appendChild(btn);
+    var ON = '<span class="bars"><i></i><i></i><i></i><i></i></span>';
+    var OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="2" y1="2" x2="22" y2="22" stroke="#fff" stroke-opacity=".7"/></svg>';
+    function paint() {
+      btn.innerHTML = (playing ? ON : OFF) + '<span class="tip">' + (playing ? 'Music on' : 'Tap for music') + '</span>';
+      btn.setAttribute('aria-label', playing ? 'Turn music off' : 'Turn music on');
+      btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    }
+    // the button always follows the audio's real state, never the result of a single attempt
+    function sync() { playing = !audio.paused && !audio.ended; paint(); }
+    function play() {
+      if (playing) return;
+      var p = audio.play();
+      if (p && p.catch) p.catch(function () { sync(); });
+    }
+    function stop() { audio.pause(); sync(); }
+    audio.addEventListener('playing', sync);
+    audio.addEventListener('pause', sync);
+    function save(v) { try { sessionStorage.setItem(KEY, v); } catch (e) {} }
+
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (playing) { stop(); wantPlay = false; save('off'); }
+      else { wantPlay = true; save('on'); play(); muteReel(); }
+    });
+
+    // The music is on by default and tries to start as soon as the page opens.
+    // Browsers block sound until the visitor interacts, so it also retries on every
+    // chance (tap, click, key, scroll) until it is playing.
+    var EVENTS = ['pointerdown', 'pointerup', 'click', 'keydown', 'touchstart', 'touchend', 'scroll', 'wheel'];
+    function retry(e) {
+      if (playing || !wantPlay) return cleanup();
+      if (e && e.target && btn.contains(e.target)) return;
+      play();
+    }
+    function cleanup() {
+      EVENTS.forEach(function (ev) { window.removeEventListener(ev, retry, true); });
+    }
+    EVENTS.forEach(function (ev) { window.addEventListener(ev, retry, { capture: true, passive: true }); });
+    audio.addEventListener('playing', cleanup);
+
+    // the intro video's own sound wins: turning it on pauses the music
+    var reel = document.getElementById('reel');
+    function muteReel() { if (reel && !reel.muted) { reel.muted = true; var snd = document.getElementById('snd'); if (snd) snd.innerHTML = '&#128263;'; } }
+    if (reel) reel.addEventListener('volumechange', function () { if (!reel.muted && !audio.paused) stop(); });
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { wasPlaying = !audio.paused; if (wasPlaying) audio.pause(); }
+      else if (wasPlaying) play();
+    });
+
+    paint();
+    if (wantPlay) play(); // works right away when the browser already allows sound
+    if (!playing && wantPlay) {
+      setTimeout(function () { if (!playing) { btn.classList.add('hint'); setTimeout(function () { btn.classList.remove('hint'); }, 4000); } }, 2500);
+    }
+  }
+
+  window.LatroMusic = music;
+
   window.LatroNewYear = function (cfg) {
     cfg = cfg || {};
     if (!cfg.enabled) return;
@@ -18,7 +110,7 @@
     snowbank();
     if (cfg.snow !== false) snow(reduce);
     if (cfg.fireworks !== false && !reduce) fireworks();
-    if (cfg.music !== false) music(cfg.musicFile || 'audio/newyear.m4a');
+    if (cfg.music !== false) music(cfg.musicFile || 'audio/newyear.m4a', 'latro_ny_music');
 
     /* ---------- styles ---------- */
     function injectStyles() {
@@ -38,16 +130,6 @@
         '.ny-bank{position:absolute;left:0;right:0;bottom:-1px;height:70px;z-index:1;pointer-events:none;color:#fff}' +
         '.ny-bank svg{display:block;width:100%;height:100%}' +
         '@media(max-width:700px){.ny-bank{height:40px}}' +
-        '.ny-music{position:fixed;left:18px;bottom:18px;z-index:60;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.25);' +
-        'background:rgba(15,15,20,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f6d27a;display:grid;place-items:center;cursor:pointer;' +
-        'box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform .2s,background .2s;padding:0}' +
-        '.ny-music:hover{transform:scale(1.07)}.ny-music svg{width:22px;height:22px}' +
-        '.ny-music .bars{display:flex;gap:3px;align-items:flex-end;height:18px}.ny-music .bars i{width:3px;background:currentColor;border-radius:2px;height:6px;animation:nyBar 1s ease-in-out infinite}' +
-        '.ny-music .bars i:nth-child(2){animation-delay:.2s}.ny-music .bars i:nth-child(3){animation-delay:.4s}.ny-music .bars i:nth-child(4){animation-delay:.1s}' +
-        '@keyframes nyBar{0%,100%{height:5px}50%{height:18px}}' +
-        '.ny-music .tip{position:absolute;left:58px;white-space:nowrap;background:rgba(15,15,20,.85);color:#fff;font:500 13px/1 "DM Sans",sans-serif;padding:8px 12px;border-radius:99px;opacity:0;transform:translateX(-6px);transition:.3s;pointer-events:none}' +
-        '.ny-music.hint .tip{opacity:1;transform:none}' +
-        '@media(max-width:700px){.ny-music{left:12px;bottom:12px;width:44px;height:44px}}' +
         '@media(prefers-reduced-motion:reduce){.ny-greet{animation:none}.ny-music .bars i{animation:none;height:12px}}';
       document.head.appendChild(s);
     }
@@ -132,77 +214,6 @@
         if (running) { last = 0; requestAnimationFrame(draw); }
       });
       requestAnimationFrame(draw);
-    }
-
-    /* ---------- background music with an on/off button ---------- */
-    function music(src) {
-      // "off" lasts only for this visit (sessionStorage): every new visit starts with the music on
-      var KEY = 'latro_ny_music';
-      var pref = null;
-      try { localStorage.removeItem(KEY); } catch (e) {}
-      try { pref = sessionStorage.getItem(KEY); } catch (e) {}
-      var audio = new Audio();
-      audio.src = src + '?v=2'; audio.loop = true; audio.volume = 0.35; audio.preload = 'auto';
-      var playing = false, wantPlay = pref !== 'off', wasPlaying = false;
-
-      var btn = document.createElement('button');
-      btn.type = 'button'; btn.className = 'ny-music';
-      document.body.appendChild(btn);
-      var ON = '<span class="bars"><i></i><i></i><i></i><i></i></span>';
-      var OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="2" y1="2" x2="22" y2="22" stroke="#fff" stroke-opacity=".7"/></svg>';
-      function paint() {
-        btn.innerHTML = (playing ? ON : OFF) + '<span class="tip">' + (playing ? 'Music on' : 'Tap for music') + '</span>';
-        btn.setAttribute('aria-label', playing ? 'Turn music off' : 'Turn music on');
-        btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
-      }
-      // the button always follows the audio's real state, never the result of a single attempt
-      function sync() { playing = !audio.paused && !audio.ended; paint(); }
-      function play() {
-        if (playing) return;
-        var p = audio.play();
-        if (p && p.catch) p.catch(function () { sync(); });
-      }
-      function stop() { audio.pause(); sync(); }
-      audio.addEventListener('playing', sync);
-      audio.addEventListener('pause', sync);
-      function save(v) { try { sessionStorage.setItem(KEY, v); } catch (e) {} }
-
-      btn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        if (playing) { stop(); wantPlay = false; save('off'); }
-        else { wantPlay = true; save('on'); play(); muteReel(); }
-      });
-
-      // The music is on by default and tries to start as soon as the page opens.
-      // Browsers block sound until the visitor interacts, so it also retries on every
-      // chance (tap, click, key, scroll) until it is playing.
-      var EVENTS = ['pointerdown', 'pointerup', 'click', 'keydown', 'touchstart', 'touchend', 'scroll', 'wheel'];
-      function retry(e) {
-        if (playing || !wantPlay) return cleanup();
-        if (e && e.target && btn.contains(e.target)) return;
-        play();
-      }
-      function cleanup() {
-        EVENTS.forEach(function (ev) { window.removeEventListener(ev, retry, true); });
-      }
-      EVENTS.forEach(function (ev) { window.addEventListener(ev, retry, { capture: true, passive: true }); });
-      audio.addEventListener('playing', cleanup);
-
-      // the intro video's own sound wins: turning it on pauses the music
-      var reel = document.getElementById('reel');
-      function muteReel() { if (reel && !reel.muted) { reel.muted = true; var snd = document.getElementById('snd'); if (snd) snd.innerHTML = '&#128263;'; } }
-      if (reel) reel.addEventListener('volumechange', function () { if (!reel.muted && !audio.paused) stop(); });
-
-      document.addEventListener('visibilitychange', function () {
-        if (document.hidden) { wasPlaying = !audio.paused; if (wasPlaying) audio.pause(); }
-        else if (wasPlaying) play();
-      });
-
-      paint();
-      if (wantPlay) play(); // works right away when the browser already allows sound
-      if (!playing && wantPlay) {
-        setTimeout(function () { if (!playing) { btn.classList.add('hint'); setTimeout(function () { btn.classList.remove('hint'); }, 4000); } }, 2500);
-      }
     }
 
     /* ---------- fireworks behind the hero text ---------- */

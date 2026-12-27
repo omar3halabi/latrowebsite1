@@ -206,3 +206,14 @@ body.locked .side,body.locked .main{visibility:hidden}
 .meet.one{grid-template-columns:minmax(0,1fr)}
 .ack{display:grid;gap:.3rem}
 .ack small{color:var(--mute)}
+
+/* theme picker */
+.theme-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+.theme-opt{all:unset;cursor:pointer;position:relative;display:grid;gap:.35rem;padding:.8rem;border:1.5px solid var(--line);border-radius:14px;background:#fff;transition:border-color .15s,transform .15s}
+.theme-opt:hover{transform:translateY(-2px);border-color:#999}
+.theme-opt.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.theme-sw{height:84px;border-radius:10px;display:grid;place-items:center;font-size:2rem;color:#fff}
+.theme-opt b{font-size:1rem}
+.theme-opt small{color:var(--mute);font-size:.8rem;line-height:1.5}
+.theme-tick{position:absolute;top:.6rem;left:.6rem;background:var(--ink);color:#fff;font-size:.72rem;font-weight:700;border-radius:99px;padding:.15rem .55rem}
+@media(max-width:860px){.theme-pick{grid-template-columns:1fr}.top-actions{flex-wrap:wrap}}

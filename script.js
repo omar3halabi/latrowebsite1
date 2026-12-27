@@ -132,7 +132,12 @@
   }).catch(function (e) {
     console.warn('content.json not loaded, showing built-in text', e);
   }).then(start).then(function () {
-    try { if (window.LatroNewYear && LOADED) window.LatroNewYear(LOADED.newYear); } catch (e) { console.error('New Year theme failed', e); }
+    try {
+      if (!LOADED) return;
+      var theme = LOADED.theme || (LOADED.newYear && LOADED.newYear.enabled ? 'newyear' : 'none');
+      if (theme === 'newyear' && window.LatroNewYear) window.LatroNewYear(Object.assign({}, LOADED.newYear, { enabled: true }));
+      if (theme === 'ramadan' && window.LatroRamadan) window.LatroRamadan(LOADED.ramadan || {});
+    } catch (e) { console.error('Theme failed', e); }
   });
 
   /* ---------- Page behaviour (same as before) ---------- */

@@ -809,5 +809,13 @@
     "snow": true,
     "fireworks": true,
     "music": true
+  },
+  "theme": "newyear",
+  "ramadan": {
+    "greeting": "رمضان كريم",
+    "sky": true,
+    "stars": true,
+    "logo": true,
+    "music": true
   }
 }
