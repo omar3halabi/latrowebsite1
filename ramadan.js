@@ -1,26 +1,32 @@
 /* LATRO — Ramadan theme for the portfolio.
    Picked from the dashboard (🎨 الثيم → رمضان).
    Called by script.js: window.LatroRamadan(content.ramadan)
-   Real photo background that follows the time of day (day / sunset / night),
-   "رمضان كريم" in Arabic calligraphy above the title, twinkling stars at night,
-   LATRO's original logo in the header, and background music. */
+   Same look as the Ramadan theme of the operation system (latro-operation.vercel.app):
+   the festive old-alley photos (day / sunset / night, wide for laptops, tall for phones),
+   the white "رمضان كريم" calligraphy, the cream LATRO logo, navy panels with thin gold
+   borders, and background music. The photos are read from the operation system itself,
+   so both sites always show the same pictures. */
 (function () {
   'use strict';
 
   var IMG = 'img/ramadan/';
+  var SRC = 'https://latro-operation.vercel.app/';
 
-  // day: 05:00–15:59 · sunset (maghrib light): 16:00–18:59 · night: 19:00–04:59
+  // same clock as the operation system:
+  // day 06:30–16:30 · sunset 16:30–18:30 (and sunrise 05:00–06:30) · night 18:30–05:00
   function phase() {
     var q = /[?&]ph=(day|sunset|night)\b/.exec(location.search);
     if (q) return q[1];
-    var h = new Date().getHours();
-    if (h >= 5 && h < 16) return 'day';
-    if (h >= 16 && h < 19) return 'sunset';
+    var d = new Date(), m = d.getHours() * 60 + d.getMinutes();
+    if (m >= 390 && m < 990) return 'day';
+    if ((m >= 990 && m < 1110) || (m >= 300 && m < 390)) return 'sunset';
     return 'night';
   }
+  function suffix(ph) { return ph === 'sunset' ? 'sun' : ph; }
 
   window.LatroRamadan = function (cfg) {
     cfg = cfg || {};
+    if (cfg.src) SRC = cfg.src;
     if (document.documentElement.classList.contains('rm-on')) return;
     document.documentElement.classList.add('rm-on');
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -54,8 +60,10 @@
         '.rm-bg.night-tint i{filter:brightness(.42) saturate(.75) hue-rotate(18deg) contrast(1.05)}' +
         '@keyframes rmZoom{from{transform:scale(1)}to{transform:scale(1.06)}}' +
         '.rm-on .hero::before{display:none}' +
-        '.rm-on .nav .logo img#navLogo{width:52px;height:52px;border-radius:50%;background:#fff;object-fit:contain;padding:7px;box-sizing:border-box;filter:drop-shadow(0 2px 8px rgba(0,0,0,.45))}' +
-        '@media(max-width:600px){.rm-on .nav .logo img#navLogo{width:46px;height:46px}}' +
+        '.rm-on .nav .logo img#navLogo.rm-logo{width:auto;height:58px;max-width:160px;border-radius:0;background:none;padding:0;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.55)) drop-shadow(0 0 10px rgba(226,182,92,.25))}' +
+        '@media(max-width:600px){.rm-on .nav .logo img#navLogo.rm-logo{height:46px}}' +
+        '.rm-kareem{display:block;width:auto;height:clamp(78px,11vw,140px);max-width:100%;margin:0 0 .4rem;' +
+          'filter:drop-shadow(0 3px 6px rgba(0,0,0,.75)) drop-shadow(0 0 14px rgba(246,210,122,.45));animation:rmIn 1.2s cubic-bezier(.2,.7,.2,1) both}' +
         '.rm-greet{display:block;font-family:"LatroRuqaa","Aref Ruqaa",serif;font-weight:700;direction:rtl;text-align:left;' +
           'font-size:clamp(2.6rem,6vw,4.4rem);line-height:1.35;margin:0 0 .1rem;color:#fff;' +
           'text-shadow:0 0 18px rgba(246,210,122,.55),0 0 42px rgba(246,210,122,.25),0 3px 10px rgba(0,0,0,.7);' +
@@ -64,7 +72,7 @@
         '.rm-stars{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}' +
         '@media(max-width:860px){.rm-bg::after{background:linear-gradient(180deg,rgba(6,10,28,.55) 0%,rgba(6,10,28,.82) 40%,rgba(6,10,28,.88) 70%,rgba(6,10,28,.6) 100%)}' +
           '.rm-bg.sunset::after{background:linear-gradient(180deg,rgba(28,12,6,.55) 0%,rgba(28,12,6,.8) 40%,rgba(28,12,6,.86) 70%,rgba(10,6,20,.6) 100%)}}' +
-        '@media(prefers-reduced-motion:reduce){.rm-bg i,.rm-greet{animation:none}}';
+        '@media(prefers-reduced-motion:reduce){.rm-bg i,.rm-greet,.rm-kareem{animation:none}}';
       document.head.appendChild(s);
     }
 
@@ -94,11 +102,11 @@
         '.rm-on .section > :not(.rm-lan){position:relative}' +
         '.rm-on .section h2::before{content:"";display:block;width:120px;height:18px;margin:0 0 1rem;background:url("' + orn + '") no-repeat 0 0/120px 18px}' +
         '.rm-on .foot{background:#070d24}' +
-        '.rm-on .section.dark,.rm-on .foot{background-color:#0b1433;background-image:linear-gradient(rgba(9,16,42,.86),rgba(9,16,42,.9)),var(--rm-photo,none);' +
+        '.rm-on .section.dark,.rm-on .foot{background-color:#0b1433;background-image:linear-gradient(rgba(9,16,42,.78),rgba(9,16,42,.84)),var(--rm-photo,none);' +
           'background-size:cover;background-position:center;background-attachment:fixed}' +
-        '.rm-on.rm-night .section.dark,.rm-on.rm-night .foot{background-image:linear-gradient(rgba(5,9,26,.9),rgba(5,9,26,.93)),var(--rm-photo,none)}' +
-        '.rm-on .foot{background-image:linear-gradient(rgba(5,9,26,.92),rgba(5,9,26,.94)),var(--rm-photo,none)}' +
-        '.rm-on .panel,.rm-on .scard,.rm-on .form{background:rgba(21,33,79,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}' +
+        '.rm-on.rm-night .section.dark,.rm-on.rm-night .foot{background-image:linear-gradient(rgba(5,9,26,.8),rgba(5,9,26,.86)),var(--rm-photo,none)}' +
+        '.rm-on .foot{background-image:linear-gradient(rgba(5,9,26,.88),rgba(5,9,26,.92)),var(--rm-photo,none)}' +
+        '.rm-on .panel,.rm-on .scard,.rm-on .form{background:rgba(14,24,62,.78);border:1px solid rgba(226,182,92,.32);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}' +
         '@media(max-width:860px),(hover:none){.rm-on .section.dark,.rm-on .foot{background-attachment:scroll}}' +
         '.rm-on .tabs button[aria-selected=true]{background:rgba(226,182,92,.12)}' +
         '.rm-on .btn-dark{background:var(--ink);border-color:var(--ink);color:#fff}' +
@@ -229,25 +237,27 @@
         var im = new Image();
         im.onload = function () { cache[f] = true; done(f); };
         im.onerror = function () { cache[f] = false; tryLoad(list.slice(1), done); };
-        im.src = IMG + f;
+        im.src = f;
       }
       function fit() {
-        var ph = phase();
+        var ph = phase(), sf = suffix(ph);
         var r = hero.getBoundingClientRect();
-        var o = r.width / Math.max(r.height, 1) > 1.05 ? 'w' : 't', other = o === 'w' ? 't' : 'w';
-        var t = ph === 'night' ? 'night' : 'day';
-        var list = t === 'night'
-          ? ['bg-' + o + '-night.webp', 'bg-' + other + '-night.webp', 'bg-' + o + '-day.webp', 'bg-w-day.webp']
-          : ['bg-' + o + '-day.webp', 'bg-w-day.webp'];
+        var wide = r.width / Math.max(r.height, 1) > 1.05;
+        var o = wide ? 'wide' : 'tall', other = wide ? 'tall' : 'wide';
+        // the operation system's alley photos first; our own day photo only if that site can't be reached
+        var list = [SRC + 'rms-' + o + '-' + sf + '.webp', SRC + 'rms-' + other + '-' + sf + '.webp', IMG + 'bg-w-day.webp'];
         tryLoad(list, function (f) {
           if (!f) return;
-          bg.firstChild.style.backgroundImage = 'url(' + IMG + f + ')';
-          var wideF = f.indexOf('-t-') > -1 ? f.replace('-t-', '-w-') : f;
-          document.documentElement.style.setProperty('--rm-photo', 'url(' + IMG + (cache[wideF] ? wideF : f) + ')');
+          bg.firstChild.style.backgroundImage = 'url(' + f + ')';
+          var fallback = f.indexOf(SRC) !== 0;
+          // the darker sections use the small, soft copy of the same photo (like inside the system)
+          var vw = window.innerWidth / Math.max(window.innerHeight, 1) > 1 ? 'w' : 't';
+          var soft = fallback ? f : SRC + 'rms-app-' + vw + '-' + sf + '.webp';
+          document.documentElement.style.setProperty('--rm-photo', 'url(' + soft + ')');
           document.documentElement.classList.toggle('rm-night', ph === 'night');
-          bg.classList.toggle('sunset', ph === 'sunset');
+          bg.classList.toggle('sunset', ph === 'sunset' && fallback);
           bg.classList.toggle('night', ph === 'night');
-          bg.classList.toggle('night-tint', ph === 'night' && f.indexOf('night') < 0);
+          bg.classList.toggle('night-tint', ph === 'night' && fallback);
         });
       }
       fit();
@@ -258,18 +268,33 @@
     function greeting(text) {
       var h1 = document.getElementById('heroTitle');
       if (!h1) return;
-      var g = document.createElement('div');
-      g.className = 'rm-greet';
-      g.setAttribute('lang', 'ar');
-      g.textContent = text;
+      var g;
+      if (text === 'رمضان كريم') {
+        // the same white calligraphy as the operation system
+        g = document.createElement('img');
+        g.className = 'rm-kareem';
+        g.alt = text;
+        g.setAttribute('lang', 'ar');
+        g.decoding = 'async';
+        g.onerror = function () { var t = document.createElement('div'); t.className = 'rm-greet'; t.setAttribute('lang', 'ar'); t.textContent = text; g.replaceWith(t); };
+        g.src = SRC + 'rm-kareem.webp';
+      } else {
+        g = document.createElement('div');
+        g.className = 'rm-greet';
+        g.setAttribute('lang', 'ar');
+        g.textContent = text;
+      }
       h1.parentNode.insertBefore(g, h1);
     }
 
-    /* Ramadan uses LATRO's original logo (not the Santa-hat New Year one) */
+    /* LATRO's original logo in cream, the same as the operation system's Ramadan theme */
     function logo() {
       var img = document.getElementById('navLogo');
       if (!img) return;
-      img.src = IMG + 'logo-original.webp';
+      var im = new Image();
+      im.onload = function () { img.src = im.src; img.classList.add('rm-logo'); };
+      im.onerror = function () { img.src = IMG + 'logo-original.webp'; };
+      im.src = SRC + 'rm-logo.webp';
     }
 
     /* small twinkling stars in the upper part of the hero, only at night */
