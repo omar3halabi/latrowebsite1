@@ -804,20 +804,18 @@
     "photoRequired": true
   },
   "newYear": {
-    "enabled": false,
+    "enabled": true,
     "greeting": "Happy New Year",
     "snow": true,
     "fireworks": true,
     "music": true
   },
-  "theme": "ramadan",
+  "theme": "newyear",
   "ramadan": {
     "greeting": "رمضان كريم",
     "sky": true,
     "stars": true,
     "logo": true,
-    "music": true,
-    "site": true
-  },
-  "themeFromOps": true
+    "music": true
+  }
 }
