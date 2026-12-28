@@ -810,12 +810,14 @@
     "fireworks": true,
     "music": true
   },
-  "theme": "none",
+  "theme": "ramadan",
   "ramadan": {
     "greeting": "رمضان كريم",
     "sky": true,
     "stars": true,
     "logo": true,
-    "music": true
-  }
+    "music": true,
+    "site": true
+  },
+  "themeFromOps": true
 }

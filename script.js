@@ -132,13 +132,28 @@
   }).catch(function (e) {
     console.warn('content.json not loaded, showing built-in text', e);
   }).then(start).then(function () {
+    if (!LOADED) return;
+    var saved = LOADED.theme || (LOADED.newYear && LOADED.newYear.enabled ? 'newyear' : 'none');
+    // the theme follows the 🎨 الثيم button of the operation system; the dashboard choice is the
+    // fallback (and what the dashboard preview shows)
+    var preview = /[?&]preview=1/.test(location.search);
+    var forced = /[?&]theme=(newyear|ramadan|none)\b/.exec(location.search);
+    if (forced) return applyTheme(forced[1]);
+    if (preview || LOADED.themeFromOps === false) return applyTheme(saved);
+    var done = false;
+    var t = setTimeout(function () { if (!done) { done = true; applyTheme(saved); } }, 3500);
+    fetch('api/theme', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (done) return; done = true; clearTimeout(t);
+      applyTheme(d && d.theme ? d.theme : saved);
+    }).catch(function () { if (!done) { done = true; clearTimeout(t); applyTheme(saved); } });
+  });
+
+  function applyTheme(theme) {
     try {
-      if (!LOADED) return;
-      var theme = LOADED.theme || (LOADED.newYear && LOADED.newYear.enabled ? 'newyear' : 'none');
       if (theme === 'newyear' && window.LatroNewYear) window.LatroNewYear(Object.assign({}, LOADED.newYear, { enabled: true }));
       if (theme === 'ramadan' && window.LatroRamadan) window.LatroRamadan(LOADED.ramadan || {});
     } catch (e) { console.error('Theme failed', e); }
-  });
+  }
 
   /* ---------- Page behaviour (same as before) ---------- */
   function start() {
