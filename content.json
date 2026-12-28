@@ -817,5 +817,6 @@
     "stars": true,
     "logo": true,
     "music": true
-  }
+  },
+  "themeFromOps": true
 }
